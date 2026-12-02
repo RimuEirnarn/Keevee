@@ -25,7 +25,7 @@ def test_get():
 
 def test_delete():
     execute("SET name 'Rimu Aerisya'")
-    assert execute("DELETE name").unwrap() is not False
+    assert execute("DELETE name").unwrap() is True
 
 def test_clear():
     execute("SET name 'Rimu Aerisya'")
