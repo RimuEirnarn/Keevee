@@ -5,7 +5,7 @@ from shlex import split
 from keevee.error import NoSuchCommandError
 from keevee.store import store
 from keevee.utils import Result
-from inspect import signature, getfullargspec
+from inspect import signature, getfullargspec, ismethod
 
 CommandHandler = Callable[..., Result]
 
@@ -20,7 +20,9 @@ def register_command(name: str, handler: CommandHandler, arity: int | float = -1
     if arity < 0:
         sig = getfullargspec(handler)
         if not sig.varargs:
-            arity = len(sig.args) - len(sig.defaults or ())
+            extra = 1 if ismethod(handler) else 0
+            arity = (len(sig.args)-extra) - len(sig.defaults or ())
+            print(sig)
         else:
             arity = inf
 
