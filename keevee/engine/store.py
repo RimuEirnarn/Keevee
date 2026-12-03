@@ -5,7 +5,7 @@ from re import compile as re_compile
 from ..utils import Ok, Error, Result
 
 INTEGER = re_compile(r"^[\-]?\d+$")
-FLOAT = re_compile(r"^\d+([\.]\d+)")
+FLOAT = re_compile(r"^[\-]?\d+([\.]\d+)")
 
 @dataclass
 class Entry:
