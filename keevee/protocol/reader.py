@@ -62,7 +62,6 @@ class ProtocolReader:
                     try:
                         xdata.append(server_payload.decode())
                     except UnicodeDecodeError:
-                        print('failed for', repr(server_payload))
                         xdata.append(server_payload)
                 
                 if self.read_exactly(2) != b'\r\n':
