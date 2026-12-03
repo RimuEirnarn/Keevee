@@ -1,7 +1,9 @@
+from os import getpid
 from typing import Any
 
 from keevee.engine.store import store
 from keevee.server.commands._registry import register
+import keevee.server
 
 @register("set")
 def make_set(name: str, value: Any):
@@ -54,3 +56,9 @@ def make_typeof(name: str):
 def make_delete(name: str):
     data = store.delete(name).unwrap()
     return b"+DELETED\r\n" if data else b'+NOTFOUND\r\n'
+
+@register("serverinfo")
+def server_info():
+    server = keevee.server.get_server()
+    response = f"+PID {getpid()} | server {server.server_address[0]}:{server.server_address[1]}\r\n".encode()
+    return response

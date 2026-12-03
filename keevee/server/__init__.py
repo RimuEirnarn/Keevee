@@ -1,18 +1,15 @@
 from os import getpid
-from socket import socket
 import socketserver
 import logging
-from typing import Any
 
 from keevee.error import ProtocolError
 from keevee.protocol.reader import ProtocolReader
 from keevee.protocol.request import read_request
-import keevee.server.commands
 from keevee.server.commands._registry import REGISTRY
 
 
 LOGGER = logging.getLogger("keevee.server")
-
+_server: KeeveeServer | None = None
 
 def configure_logging(level: int = logging.INFO) -> None:
     handler = logging.StreamHandler()
@@ -25,6 +22,10 @@ def configure_logging(level: int = logging.INFO) -> None:
     LOGGER.addHandler(handler)
     LOGGER.propagate = False
 
+def get_server() -> KeeveeServer:
+    if not _server:
+        raise RuntimeError("Server was not started")
+    return _server
 
 class KeeveeHandler(socketserver.StreamRequestHandler):
 
@@ -131,11 +132,15 @@ class KeeveeServer(socketserver.TCPServer):
 
 
 def start_server(host: str = "127.0.0.1", port: int = 6371, log_level: int = logging.INFO):
+    import keevee.server.commands
+    global _server
     configure_logging(log_level)
     LOGGER.info("server_start pid=%s host=%s port=%d", getpid(), host, port)
     LOGGER.info("registered_commands=%s", sorted(REGISTRY))
     with KeeveeServer((host, port), KeeveeHandler) as server:
+        _server = server
         try:
             server.serve_forever()
         except KeyboardInterrupt:
             server.shutdown()
+            _server = None

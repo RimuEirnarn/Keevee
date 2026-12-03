@@ -1,6 +1,7 @@
 from keevee.client.connection import Connection
 
 db = Connection("127.0.0.1", 6371)
+print(db.execute("SERVERINFO"))
 db.set("name", "Rimu Aerisya")
 db.set('rank', "T0")
 db.set("level", 100)
