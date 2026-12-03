@@ -1,0 +1,141 @@
+from os import getpid
+from socket import socket
+import socketserver
+import logging
+from typing import Any
+
+from keevee.error import ProtocolError
+from keevee.protocol.reader import ProtocolReader
+from keevee.protocol.request import read_request
+import keevee.server.commands
+from keevee.server.commands._registry import REGISTRY
+
+
+LOGGER = logging.getLogger("keevee.server")
+
+
+def configure_logging(level: int = logging.INFO) -> None:
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter(
+        fmt="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    ))
+
+    LOGGER.setLevel(level)
+    LOGGER.addHandler(handler)
+    LOGGER.propagate = False
+
+
+class KeeveeHandler(socketserver.StreamRequestHandler):
+
+    def setup(self) -> None:
+        super().setup()
+        self.peer = f"{self.client_address[0]}:{self.client_address[1]}"
+        self.request_number = 0
+        LOGGER.info("connection_open peer=%s", self.peer)
+
+    def finish(self) -> None:
+        LOGGER.info("connection_close peer=%s", getattr(self, "peer", "unknown"))
+        super().finish()
+
+    def handle(self):
+        reader = ProtocolReader(self.rfile)
+
+        while True:
+            try:
+                args = read_request(reader)
+                self.request_number += 1
+                LOGGER.info(
+                    "request_received peer=%s request=%d args=%s",
+                    self.peer,
+                    self.request_number,
+                    self.format_context(args),
+                )
+                response = self.dispatch(args)
+            except EOFError:
+                break
+            except ProtocolError as e:
+                response = f"-ERR {str(e)}\r\n".encode("utf-8")
+                LOGGER.warning(
+                    "request_rejected peer=%s request=%d reason=%s",
+                    self.peer,
+                    self.request_number,
+                    str(e),
+                )
+            except (ValueError, UnicodeDecodeError) as e:
+                response = b"-ERR malformed request\r\n"
+                LOGGER.warning(
+                    "request_malformed peer=%s request=%d reason=%s",
+                    self.peer,
+                    self.request_number,
+                    str(e),
+                )
+            except (ConnectionError, ConnectionResetError, BrokenPipeError):
+                break
+            except Exception as e:
+                LOGGER.exception(
+                    "request_error peer=%s request=%d",
+                    self.peer,
+                    self.request_number,
+                )
+                response = f"-ERR {str(e)}\r\n".encode("utf-8")
+
+            LOGGER.info(
+                "response_sent peer=%s request=%d response=%s",
+                self.peer,
+                self.request_number,
+                self.format_context(response),
+            )
+            try:
+                self.wfile.write(response)
+                self.wfile.flush()
+            except (ConnectionError, BrokenPipeError):
+                LOGGER.info("connection_write_failed peer=%s", self.peer)
+                break
+
+    @staticmethod
+    def format_context(value) -> str:
+        if isinstance(value, bytes):
+            text = value.decode("utf-8", errors="replace").rstrip("\r\n")
+            return repr(text[:256])
+
+        if isinstance(value, list):
+            parts = []
+            for item in value:
+                if isinstance(item, bytes):
+                    preview = item[:256]
+                    suffix = "..." if len(item) > 256 else ""
+                    parts.append(f"Blob({preview!r}{suffix})")
+                else:
+                    parts.append(repr(item))
+            return "[" + ", ".join(parts) + "]"
+
+        return repr(value)
+
+    def dispatch(self, args: list[str]) -> bytes:
+        command = args[0].upper()
+        if command not in REGISTRY:
+            LOGGER.warning(
+                "unknown_command peer=%s request=%d command=%s",
+                self.peer,
+                self.request_number,
+                command,
+            )
+            return b"-ERR unknown command\r\n"
+        fn = REGISTRY[command]
+        return fn(*args[1:])
+
+
+class KeeveeServer(socketserver.TCPServer):
+    allow_reuse_address = True
+
+
+def start_server(host: str = "127.0.0.1", port: int = 6371, log_level: int = logging.INFO):
+    configure_logging(log_level)
+    LOGGER.info("server_start pid=%s host=%s port=%d", getpid(), host, port)
+    LOGGER.info("registered_commands=%s", sorted(REGISTRY))
+    with KeeveeServer((host, port), KeeveeHandler) as server:
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            server.shutdown()

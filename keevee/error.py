@@ -3,3 +3,9 @@ class NoSuchCommandError(ValueError):
 
 class UnwrapError(RuntimeError):
     """Unwrapping for a different result"""
+
+class ProtocolError(ValueError):
+    """Invalid protocol request"""
+
+class KeeveeError(Exception):
+    """Keevee Error"""

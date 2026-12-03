@@ -1,11 +1,18 @@
+"""Direct parser
+
+This module can be used directly. If you rather want to use client-server, see client.connection"""
+
 from collections.abc import Callable
 from math import inf
 from shlex import split
+from inspect import getfullargspec, ismethod
+import logging
 
 from keevee.error import NoSuchCommandError
-from keevee.store import store
+from keevee.engine.store import store
 from keevee.utils import Result
-from inspect import signature, getfullargspec, ismethod
+
+LOGGER = logging.getLogger("keevee.engine.parser")
 
 CommandHandler = Callable[..., Result]
 
@@ -22,7 +29,7 @@ def register_command(name: str, handler: CommandHandler, arity: int | float = -1
         if not sig.varargs:
             extra = 1 if ismethod(handler) else 0
             arity = (len(sig.args)-extra) - len(sig.defaults or ())
-            print(sig)
+            LOGGER.debug("command_signature name=%s signature=%s arity=%d", name, sig, arity)
         else:
             arity = inf
 

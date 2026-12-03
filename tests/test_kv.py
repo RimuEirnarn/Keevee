@@ -6,8 +6,8 @@ import pytest
 
 path.insert(0, realpath(__file__ + "/../../"))
 
-from keevee.parser import execute
-from keevee.store import store
+from keevee.engine.parser import execute
+from keevee.engine.store import store
 
 @pytest.fixture(autouse=True)
 def clean_store():

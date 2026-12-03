@@ -1,0 +1,17 @@
+from keevee.client.connection import Connection
+
+db = Connection("127.0.0.1", 6371)
+db.set("name", "Rimu Aerisya")
+db.set('rank', "T0")
+db.set("level", 100)
+db.set('something', b'123')
+print(db.get("name"))
+print(db.get('something'))
+print(db.keys())
+print(db.size())
+print(db.exists("name"))
+print(db.typeof("name"))
+db.delete('rank')
+print(db.size())
+db.clear()
+db.close()
