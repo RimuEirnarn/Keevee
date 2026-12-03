@@ -6,6 +6,7 @@ from keevee.error import ProtocolError
 from keevee.protocol.reader import ProtocolReader
 from keevee.protocol.request import read_request
 from keevee.server.commands._registry import REGISTRY
+from keevee.server.utils import Status
 
 
 LOGGER = logging.getLogger("keevee.server")
@@ -124,7 +125,23 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
             )
             return b"-ERR unknown command\r\n"
         fn = REGISTRY[command]
-        return fn(*args[1:])
+        data = fn(*args[1:])
+        if isinstance(data, Status):
+            if data.kind == 'error':
+                return f'-{data.message}\r\n'.encode()
+            return f'+{data.message}\r\n'.encode()
+        if isinstance(data, int):
+            return f':{data}\r\n'.encode()
+        if isinstance(data, float):
+            return f'#{data}\r\n'.encode()
+        if isinstance(data, (list, tuple)):
+            sizes = tuple(map(lambda x: str(len(x)), data))
+            xdata = tuple(map(lambda x: x.encode() if isinstance(x, str) else x, data))
+            header = f"${','.join(sizes)}".encode()
+            payload_data = b''.join(xdata)
+            response = header + b'\r\n' + payload_data + b'\r\n'
+            return response
+        return b'-UNKNOWN RESPONSE\r\n'
 
 
 class KeeveeServer(socketserver.TCPServer):

@@ -17,10 +17,14 @@ class Connection:
         data = value
         if isinstance(data, bytes):
             data = Blob(data)
-        return self.connection.execute("SET", name, data)
+        return self.connection.execute("SET", name, data) == 'OK'
 
     def get(self, name: str) -> Any:
-        return self.connection.execute("GET", name)
+        data = self.connection.execute("GET", name)
+        if isinstance(data, list):
+            if len(data) == 1:
+                return data
+        return data
 
     def exists(self, name: str) -> bool:
         return self.connection.execute("EXISTS", name) == "EXISTS"
@@ -36,10 +40,10 @@ class Connection:
         assert isinstance(data, int)
         return data
 
-    def keys(self):
+    def keys(self) -> list[str]:
         data =  self.connection.execute("KEYS")
-        assert isinstance(data, str)
-        return data.split(',')
+        assert isinstance(data, list)
+        return data # type: ignore
 
     def typeof(self, name: str) -> str:
         data = self.connection.execute("TYPEOF", name)

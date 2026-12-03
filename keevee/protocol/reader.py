@@ -1,5 +1,6 @@
 from io import BufferedIOBase
 from shlex import split
+from typing import Any
 
 from keevee.error import KeeveeError, ProtocolError
 from keevee.protocol import MAX_SIZE
@@ -49,20 +50,42 @@ class ProtocolReader:
             return float(payload)
 
         if prefix == b"$":
-            length = int(payload)
+            if b"," in payload:
+                array = tuple(map(int, payload.split(b',')))
+                xdata: list[bytes] | list[str] | list[str | bytes] = []
+                for size in array:
+                    if size == -1:
+                        return None
+                    if size < 0:
+                        raise ConnectionError("Invalid bulk length")
+                    server_payload = self.read_exactly(size)
+                    try:
+                        xdata.append(server_payload.decode())
+                    except UnicodeDecodeError:
+                        print('failed for', repr(server_payload))
+                        xdata.append(server_payload)
+                
+                if self.read_exactly(2) != b'\r\n':
+                    raise ConnectionError("Invalid bulk terminator")
+                return xdata
+            else:
+                length = int(payload)
 
-            if length == -1:
-                return None
+                if length == -1:
+                    return None
 
-            if length < 0:
-                raise ConnectionError("Invalid bulk length")
+                if length < 0:
+                    raise ConnectionError("Invalid bulk length")
 
-            data = self.read_exactly(length)
+                data: bytes = self.read_exactly(length)
 
-            if self.read_exactly(2) != b"\r\n":
-                raise ConnectionError("Invalid bulk terminator")
+                if self.read_exactly(2) != b"\r\n":
+                    raise ConnectionError("Invalid bulk terminator")
 
-            return data
+                try:
+                    return data.decode()
+                except UnicodeDecodeError:
+                    return data
 
         if prefix == b"_":
             if payload:
