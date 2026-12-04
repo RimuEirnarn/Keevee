@@ -4,7 +4,6 @@ from typing import Any
 from keevee.error import ProtocolError
 from keevee.protocol.reader import ProtocolReader
 
-
 def read_request(reader: ProtocolReader):
     tokens = reader.read_header()
     if not tokens:
