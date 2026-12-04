@@ -23,8 +23,8 @@ def make_get(name: str):
         return xdata.value
     if xdata.kind == 'blob':
         assert isinstance(xdata.value, bytes)
-        return [xdata.value]
-    return [xdata.value]
+        return [xdata]
+    return [xdata]
 
 @register("exists")
 def make_exists(name: str):
@@ -62,4 +62,4 @@ def make_delete(name: str):
 def server_info():
     server = keevee.server.get_server()
     response = f"PID {getpid()} | server {server.server_address[0]}:{server.server_address[1]}"
-    return (response,)
+    return Status("ok", response)

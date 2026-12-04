@@ -3,7 +3,7 @@ import socketserver
 import logging
 
 from keevee.error import ProtocolError
-from keevee.protocol.reader import ProtocolReader
+from keevee.protocol.reader import ProtocolReader, bind_bulk_response
 from keevee.protocol.request import read_request
 from keevee.server.commands._registry import REGISTRY
 from keevee.server.utils import Status
@@ -135,11 +135,13 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
         if isinstance(data, float):
             return f'#{data}\r\n'.encode()
         if isinstance(data, (list, tuple)):
-            sizes = tuple(map(lambda x: str(len(x)), data))
-            xdata = tuple(map(lambda x: x.encode() if isinstance(x, str) else x, data))
-            header = f"${','.join(sizes)}".encode()
-            payload_data = b''.join(xdata)
-            response = header + b'\r\n' + payload_data + b'\r\n'
+            header, payload_data = bind_bulk_response(data) # type: ignore
+            assert isinstance(header, bytes)
+            assert isinstance(payload_data, bytes)
+            if payload_data:
+                response = header + b'\r\n' + payload_data + b'\r\n'
+            else:
+                response = header + b'\r\n'
             return response
         return b'-UNKNOWN RESPONSE\r\n'
 

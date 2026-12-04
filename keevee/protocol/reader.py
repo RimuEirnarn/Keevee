@@ -1,9 +1,53 @@
 from io import BufferedIOBase
 from shlex import split
-from typing import Any
+from typing import Any, Literal, TypeGuard
 
+from keevee.engine.store import Entry
 from keevee.error import KeeveeError, ProtocolError
 from keevee.protocol import MAX_SIZE
+from keevee.protocol.types import NotFound, type_casting
+
+def parse_bulk_query(data: list[bytes]) -> list[tuple[str, int]]:
+    """Bulk query
+    
+    Example:
+        > $string:5,none:0,integer:4"""
+    x: list[tuple[str, int]] = []
+    for val in data:
+        val = val.decode()
+        if not ":" in val:
+            raise ProtocolError("Cannot parse without type and length declaration")
+        typeof, size = val.split(':')
+        x.append((typeof, int(size)))
+    return x
+
+def array_all_string(data) -> TypeGuard[list[str | bytes]]:
+    return all(isinstance(x, (str, bytes)) for x in data)
+
+def bind(entry: Entry):
+    if entry.kind in ("string", "blob"):
+        return f"{entry.kind}:{len(entry.value)}"
+    return f"{entry.kind}:{len(str(entry.value))}"
+
+def stringify(data: str | bytes | int | float):
+    if isinstance(data, str):
+        return data.encode()
+    if isinstance(data, (int, float)):
+        return str(data).encode()
+    return data
+
+def bind_bulk_response(data: list[Entry | object] | list[str | bytes]):
+    if array_all_string(data):
+        return b"$" + b",".join(tuple(x if isinstance(x, bytes) else x.encode() for x in data)), b""
+    x = b'$'
+    y = b""
+    for z in data:
+        if z is NotFound:
+            x += b"none:0,"
+            continue
+        x += f"{bind(z)},".encode() # type: ignore
+        y += stringify(z.value) # type: ignore
+    return x[:-1], y
 
 class ProtocolReader:
     def __init__(self, stream: BufferedIOBase):
@@ -50,41 +94,31 @@ class ProtocolReader:
             return float(payload)
 
         if prefix == b"$":
-            if b"," in payload:
-                array = tuple(map(int, payload.split(b',')))
-                xdata: list[bytes] | list[str] | list[str | bytes] = []
-                for size in array:
+            array = payload.split(b',')
+            xdata = []
+            if b":" in payload:
+                # uses: string:5,...
+                for typeof, size in parse_bulk_query(array):
                     if size == -1:
-                        return None
+                        xdata.append(None)
+                        continue
                     if size < 0:
                         raise ConnectionError("Invalid bulk length")
                     server_payload = self.read_exactly(size)
-                    try:
-                        xdata.append(server_payload.decode())
-                    except UnicodeDecodeError:
-                        xdata.append(server_payload)
-                
+                    xdata.append(type_casting(server_payload, typeof))
                 if self.read_exactly(2) != b'\r\n':
                     raise ConnectionError("Invalid bulk terminator")
+                if len(xdata) == 1:
+                    return xdata[0]
                 return xdata
             else:
-                length = int(payload)
-
-                if length == -1:
-                    return None
-
-                if length < 0:
-                    raise ConnectionError("Invalid bulk length")
-
-                data: bytes = self.read_exactly(length)
-
-                if self.read_exactly(2) != b"\r\n":
-                    raise ConnectionError("Invalid bulk terminator")
-
-                try:
-                    return data.decode()
-                except UnicodeDecodeError:
-                    return data
+                # uses: string,integer
+                # or querying keys
+                for data in array:
+                    xdata.append(data.decode())
+                if len(xdata) == 1:
+                    return xdata[0]
+                return xdata
 
         if prefix == b"_":
             if payload:
