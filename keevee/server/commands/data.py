@@ -1,0 +1,42 @@
+from typing import Any
+
+from keevee.engine.store import store
+from keevee.server.commands._registry import register
+from keevee.server.utils import Status
+
+@register("set")
+def make_set(name: str, value: Any):
+    store.set(name, value)
+    return Status('ok', 'ok')
+
+@register("get")
+def make_get(name: str):
+    data = store.get(name)
+    if data.is_error():
+        return Status('error', str(data.unwrap_error()))
+    xdata = data.unwrap()
+    if xdata.kind == "integer":
+        return xdata.value
+    if xdata.kind == "float":
+        return xdata.value
+    if xdata.kind == 'blob':
+        assert isinstance(xdata.value, bytes)
+        return [xdata]
+    return [xdata]
+
+@register("settyped")
+def make_settyped(name: str, typeof: str, value: Any):
+    res = store.settyped(name, typeof, value)
+    if res.is_ok():
+        return Status('ok', "Set")
+    return Status('error', str(res.unwrap_error()))
+
+@register("mget")
+def make_mget(*keys):
+    res = store.mget(*keys).unwrap()
+    return res
+
+@register("mgettype")
+def make_mgettype(*keys):
+    res = store.mgettype(*keys).unwrap()
+    return res

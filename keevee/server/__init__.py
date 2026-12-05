@@ -155,11 +155,12 @@ def start_server(host: str = "127.0.0.1", port: int = 6371, log_level: int = log
     global _server
     configure_logging(log_level)
     LOGGER.info("server_start pid=%s host=%s port=%d", getpid(), host, port)
-    LOGGER.info("registered_commands=%s", sorted(REGISTRY))
+    LOGGER.info("registered_commands=%s total=%s", sorted(REGISTRY), len(REGISTRY))
     with KeeveeServer((host, port), KeeveeHandler) as server:
         _server = server
         try:
             server.serve_forever()
         except KeyboardInterrupt:
+            LOGGER.info("Have a great day~")
             server.shutdown()
             _server = None

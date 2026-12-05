@@ -1,0 +1,19 @@
+from keevee.client.types import CommandMixin
+
+
+class ServerMixin(CommandMixin):
+    def clear(self):
+        return self.execute("CLEAR")
+
+    def size(self):
+        data = self.execute("DBSIZE")
+        assert isinstance(data, int)
+        return data
+
+    def ping(self):
+        data = self.execute("PING")
+        assert isinstance(data, str)
+        return data
+
+    def server_info(self) -> str:
+        return self.execute("SERVERINFO")
