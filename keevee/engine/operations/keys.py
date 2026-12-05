@@ -30,3 +30,14 @@ def clear() -> Ok[None]:
 def size() -> Ok[int]:
     with store.atomic():
         return Ok(len(store))
+
+def rename(key: str, newkey: str) -> Result[str, ValueError]:
+    with store.atomic():
+        if store.contains(newkey):
+            return Error(ValueError("The new key is already exists"))
+        if not store.contains(key):
+            return Error(ValueError("The key doesn't exists"))
+        past = store.remove(key)
+        assert past
+        store.put(newkey, past)
+        return Ok("renamed")

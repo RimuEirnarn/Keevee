@@ -33,7 +33,7 @@
 - [x] CLEAR `CLEAR`. Remove all stored keys.
 - [x] DBSIZE `DBSIZE`. Return the number of stored keys.
 - [x] KEYS `KEYS pattern`. Retrieve keys matching a pattern.
-- [ ] RENAME `RENAME key new`. Rename a key.
+- [x] RENAME `RENAME key new`. Rename a key.
 
 ### Expiration
 

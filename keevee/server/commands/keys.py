@@ -25,3 +25,10 @@ def make_typeof(name: str):
 def make_delete(name: str):
     data = operations.delete(name).unwrap()
     return Status('ok', "DELETED" if data else 'NOTFOUND')
+
+@register('rename')
+def make_rename(key: str, newkey: str):
+    data = operations.rename(key, newkey)
+    if data.is_ok():
+        return Status('ok', 'renamed')
+    return Status('error', str(data.unwrap_error()))

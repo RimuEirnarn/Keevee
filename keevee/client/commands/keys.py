@@ -16,3 +16,6 @@ class KeysMixin(CommandMixin):
         data = self.execute("TYPEOF", name)
         assert isinstance(data, str)
         return data
+
+    def rename(self, old: str, new: str):
+        return self.execute("RENAME", old, new)
