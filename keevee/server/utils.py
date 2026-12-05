@@ -8,4 +8,4 @@ class Status:
     kind: Literal['error', 'ok']
     message: str
 
-type Response = Status | int | float | str | list[str] | list[bytes] | tuple[str, ...] | tuple[bytes, ...] | Entry | list[Entry] | list[Entry | object]
+type Response = Status | int | float | str | list[str] | list[bytes] | tuple[str, ...] | tuple[bytes, ...] | Entry | list[Entry] | list[Entry | object] | None

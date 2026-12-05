@@ -50,3 +50,9 @@ def setnx(key: str, value: Any):
             return Error(NameError(f"{key!r} is present"))
         store.put(key, Entry(*kind_casting(value)))
         return Ok("set")
+
+def getset(key: Any, value: Any) -> Ok[Entry | None]:
+    with store.atomic():
+        past = store.fetch_live(key, None)
+        store.put(key, Entry(*kind_casting(value)))
+        return Ok(past)

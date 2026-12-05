@@ -13,6 +13,8 @@ db.mset(("data:1", "T0"), ("data:2", "T1"))
 db.setnx("data:3", "2")
 if db.setnx("data:3", "3") is False:
     print("Failed to set, as expected")
+print("rank", db.getset("rank", "T1"))
+print("data:4", db.getset("data:4", "999"))
 print(db.get("name"))
 print(db.get('something'))
 print(db.keys())

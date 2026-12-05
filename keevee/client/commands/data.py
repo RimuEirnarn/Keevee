@@ -43,3 +43,6 @@ class DataMixin(CommandMixin):
             return self.execute("SETNX", name, value) == "set"
         except KeeveeError:
             return False
+
+    def getset(self, name: str, value: Any) -> Any:
+        return self.execute("GETSET", name, value)

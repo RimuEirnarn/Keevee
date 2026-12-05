@@ -4,7 +4,7 @@
 
 - [x] MSET `MSET key value ...`. Set multiple values.
 - [x] SETNX `SETNX key value`. Set a value only if the key doesn't exist.
-- [ ] GETSET `GETSET key value`. Replace a value and return the previous value.
+- [x] GETSET `GETSET key value`. Replace a value and return the previous value.
 - [ ] APPEND `APPEND key value`. Append data to an existing string or blob.
 - [ ] INCR `INCR key`. Increment an integer value by 1.
 - [ ] DECR `DECR key`. Decrement an integer value by 1.

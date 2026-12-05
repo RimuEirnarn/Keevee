@@ -52,3 +52,8 @@ def make_mgettype(*keys):
 def make_setnx(key: str, value: Any):
     res = operations.setnx(key, value)
     return Status("ok", 'set') if res.is_ok() else Status('error', 'exists')
+
+@register("getset")
+def make_getset(key: str, value: Any):
+    res = operations.getset(key, value).unwrap()
+    return None if not res else [res]
