@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from typing import Any
 from re import compile as re_compile
 
+from keevee.protocol.types import NotFound
+
 from ..utils import Ok, Error, Result
 
 INTEGER = re_compile(r"^[\-]?\d+$")
@@ -31,11 +33,26 @@ class KVStore:
         self._data[key] = Entry(*kind_casting(value))
         return Ok(None)
     
+    def settyped(self, key: str, typed: str, value: Any):
+        typev, xval = kind_casting(value)
+        if not typev == typed and not typev == "string":
+            return Error(ValueError(f"Type for {key} is invalid, asked for {typed}, got {typev}"))
+        self._data[key] = Entry(typev, xval)
+        return Ok(None)
+    
     def get(self, key: str) -> Result[Entry, ValueError]:
         data = self._data.get(key)
         if not data:
             return Error(ValueError("Not found"))
         return Ok(data)
+    
+    def mget(self, *keys: str):
+        x = [self._data.get(key, NotFound) for key in keys]
+        return Ok(x)
+    
+    def mgettype(self, *keys: str):
+        x = [self._data.get(key, Entry("none", "")).kind for key in keys]
+        return Ok(x)
 
     def delete(self, key: str) -> Ok[bool]:
         return Ok(self._data.pop(key, None) is not None)
