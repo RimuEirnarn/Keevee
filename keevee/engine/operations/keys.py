@@ -17,3 +17,10 @@ def keys() -> Ok[tuple[str, ...]]:
 
 def exists(key: str) -> Ok[bool]:
     return Ok(key in store)
+
+def clear() -> Ok[None]:
+    store.clear()
+    return Ok(None)
+
+def size() -> Ok[int]:
+    return Ok(len(store))
