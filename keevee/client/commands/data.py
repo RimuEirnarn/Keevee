@@ -1,6 +1,7 @@
 from typing import Any, Sequence
 
 from keevee.client.types import CommandMixin
+from keevee.error import KeeveeError
 from keevee.protocol.types import Blob
 
 def cast(val: Any):
@@ -36,3 +37,9 @@ class DataMixin(CommandMixin):
         for pair in pairs:
             bare.extend(pair)
         return self.execute("MSET", *bare)
+
+    def setnx(self, name: str, value: Any) -> bool:
+        try:
+            return self.execute("SETNX", name, value) == "set"
+        except KeeveeError:
+            return False

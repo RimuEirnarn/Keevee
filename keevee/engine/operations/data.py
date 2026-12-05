@@ -43,3 +43,10 @@ def mgettype(*keys: str):
     with store.atomic():
         x = [store.fetch_live(key, Entry("none", "")).kind for key in keys]
         return Ok(x)
+
+def setnx(key: str, value: Any):
+    with store.atomic():
+        if store.fetch_live(key):
+            return Error(NameError(f"{key!r} is present"))
+        store.put(key, Entry(*kind_casting(value)))
+        return Ok("set")
