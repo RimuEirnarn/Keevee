@@ -1,10 +1,13 @@
+from typing import Literal
+
 from keevee.engine.basic import Entry
 from keevee.engine.store import store
 from keevee.utils import Error, Ok, Result
 
-def delete(key: str) -> Ok[bool]:
+def delete(*keys: str) -> Ok[Literal['ok']]:
     with store.atomic():
-        return Ok(store.remove(key) is not None)
+        _ = [store.remove(key) is not None for key in keys]
+        return Ok("ok")
 
 def typeof(key: str) -> Result[str, ValueError]:
     with store.atomic():
@@ -18,9 +21,10 @@ def keys() -> Ok[tuple[str, ...]]:
     with store.atomic():
         return Ok(tuple(store.keys()))
 
-def exists(key: str) -> Ok[bool]:
+def exists(*keys: str) -> Ok[int]:
     with store.atomic():
-        return Ok(key in store)
+        data = sum([store.contains(key) for key in keys])
+        return Ok(data)
 
 def clear() -> Ok[None]:
     with store.atomic():

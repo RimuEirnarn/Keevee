@@ -141,7 +141,6 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
             return b"-ERR unknown command\r\n"
         fn = REGISTRY[command]
         data = fn(*args[1:])
-        print(data)
         if data is None:
             return b"_\r\n"
         if isinstance(data, Status):

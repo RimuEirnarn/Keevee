@@ -1,11 +1,12 @@
 from keevee.client.types import CommandMixin
 
 class KeysMixin(CommandMixin):
-    def delete(self, name: str):
-        return self.execute("DELETE", name) == "DELETED"
-    
-    def exists(self, name: str) -> bool:
-        return self.execute("EXISTS", name) == "EXISTS"
+    def delete(self, *keys: str):
+        return self.execute("DELETE", *keys) == 'ok'
+
+    def exists(self, *keys: str):
+        ret = self.execute("EXISTS", *keys)
+        return ret == len(keys)
     
     def keys(self) -> list[str]:
         data =  self.execute("KEYS")
