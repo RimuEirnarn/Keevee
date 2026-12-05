@@ -1,3 +1,5 @@
+from time import perf_counter
+
 from keevee.client.connection import Connection
 
 db = Connection("127.0.0.1", 6371)
@@ -17,5 +19,10 @@ db.settyped("rank", "float", "3.1")
 print(db.size())
 print(db.mget("name", "rank", "level", "something"))
 print(db.mgettype("name", "rank", "level", "something"))
+start = perf_counter()
+x = db.ping()
+client_end = perf_counter()
+server_end = float(x.split('!')[1])
+print(f"Performance timing: {server_end-start}s (Server-side) | {client_end-start}s (Client-side)")
 db.clear()
 db.close()
