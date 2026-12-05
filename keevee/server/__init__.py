@@ -4,8 +4,9 @@ import socketserver
 import logging
 
 from keevee.error import ProtocolError
-from keevee.protocol.reader import ProtocolReader, bind_bulk_response
+from keevee.protocol.reader import ProtocolReader, bind_bulk_response, bind_frame
 from keevee.protocol.request import read_request
+from keevee.protocol.types import Frame
 from keevee.server.commands._registry import REGISTRY
 from keevee.server.utils import Status
 
@@ -148,6 +149,8 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
             return f':{data}\r\n'.encode()
         if isinstance(data, float):
             return f'#{data}\r\n'.encode()
+        if isinstance(data, Frame):
+            return bind_frame(data)
         if isinstance(data, (list, tuple)):
             header, payload_data = bind_bulk_response(data) # type: ignore
             assert isinstance(header, bytes)

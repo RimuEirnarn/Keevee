@@ -1,4 +1,5 @@
 from keevee.engine import operations
+from keevee.protocol.types import Frame
 from keevee.server.commands._registry import register
 from keevee.server.utils import Status
 
@@ -11,7 +12,7 @@ def make_exists(name: str):
 @register('keys')
 def make_keys():
     data = operations.keys().unwrap()
-    return data
+    return Frame(data)
 
 @register('typeof')
 def make_typeof(name: str):
