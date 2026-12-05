@@ -2,7 +2,7 @@
 
 ## Data Operations
 
-- [ ] MSET `MSET key value ...`. Set multiple values.
+- [x] MSET `MSET key value ...`. Set multiple values.
 - [ ] SETNX `SETNX key value`. Set a value only if the key doesn't exist.
 - [ ] GETSET `GETSET key value`. Replace a value and return the previous value.
 - [ ] APPEND `APPEND key value`. Append data to an existing string or blob.
