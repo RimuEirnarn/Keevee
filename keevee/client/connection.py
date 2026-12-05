@@ -10,7 +10,7 @@ class Connection:
     def close(self):
         self.connection.close()
 
-    def execute(self, command: str, *args: list[Any]):
+    def execute(self, command: str, *args: Any):
         return self.connection.execute(command, *args)
 
     def set(self, name: str, value: str | int | float | Blob | bytes):
@@ -26,9 +26,8 @@ class Connection:
 
     def get(self, name: str) -> Any:
         data = self.connection.execute("GET", name)
-        if isinstance(data, list):
-            if len(data) == 1:
-                return data
+        if isinstance(data, list) and len(data) == 1:
+                return data[0]
         return data
 
     def mget(self, *names: str) -> list[Any]:
