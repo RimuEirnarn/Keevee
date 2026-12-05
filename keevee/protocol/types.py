@@ -9,6 +9,9 @@ class BlobLength:
 class Blob:
     data: bytes
 
+class Frame(list):
+    pass
+
 TYPES = ("integer", "string", "blob", "float", "none")
 CASTER = dict(zip(TYPES, (int, str, bytes, float, lambda x: x)))
 NotFound = object()
