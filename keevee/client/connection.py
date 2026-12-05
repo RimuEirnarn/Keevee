@@ -19,12 +19,25 @@ class Connection:
             data = Blob(data)
         return self.connection.execute("SET", name, data) == 'OK'
 
+    def settyped(self, name: str, typeof: str, data: Any):
+        if isinstance(data, bytes) and typeof == "blob":
+            data = Blob(data)
+        return self.connection.execute("SETTYPED", name, typeof, data)
+
     def get(self, name: str) -> Any:
         data = self.connection.execute("GET", name)
         if isinstance(data, list):
             if len(data) == 1:
                 return data
         return data
+
+    def mget(self, *names: str) -> list[Any]:
+        x = self.connection.execute("MGET", *names)
+        return x  # type: ignore
+    
+    def mgettype(self, *names) -> list[str]:
+        x = self.connection.execute("MGETTYPE", *names)
+        return x # type: ignore
 
     def exists(self, name: str) -> bool:
         return self.connection.execute("EXISTS", name) == "EXISTS"

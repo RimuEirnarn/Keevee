@@ -59,6 +59,23 @@ def make_delete(name: str):
     data = store.delete(name).unwrap()
     return Status('ok', "DELETED" if data else 'NOTFOUND')
 
+@register("settyped")
+def make_settyped(name: str, typeof: str, value: Any):
+    res = store.settyped(name, typeof, value)
+    if res.is_ok():
+        return Status('ok', "Set")
+    return Status('error', str(res.unwrap_error()))
+
+@register("mget")
+def make_mget(*keys):
+    res = store.mget(*keys).unwrap()
+    return res
+
+@register("mgettype")
+def make_mgettype(*keys):
+    res = store.mgettype(*keys).unwrap()
+    return res
+
 @register("serverinfo")
 def server_info():
     server = keevee.server.get_server()
