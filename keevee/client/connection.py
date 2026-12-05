@@ -49,3 +49,8 @@ class Connection:
         data = self.connection.execute("TYPEOF", name)
         assert isinstance(data, str)
         return data
+
+    def pong(self):
+        data = self.connection.execute("PING")
+        assert isinstance(data, str)
+        return data
