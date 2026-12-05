@@ -1,4 +1,5 @@
-from os import getpid
+from os import getpid, urandom
+from binascii import b2a_hex
 import socketserver
 import logging
 
@@ -11,6 +12,7 @@ from keevee.server.utils import Status
 
 LOGGER = logging.getLogger("keevee.server")
 _server: KeeveeServer | None = None
+_clients: dict[int, KeeveeHandler] = {}
 
 def configure_logging(level: int = logging.INFO) -> None:
     handler = logging.StreamHandler()
@@ -28,16 +30,28 @@ def get_server() -> KeeveeServer:
         raise RuntimeError("Server was not started")
     return _server
 
+def get_clients():
+    return _clients
+
 class KeeveeHandler(socketserver.StreamRequestHandler):
+    peer: str
+    request_number: int
+    client_id: int
 
     def setup(self) -> None:
         super().setup()
         self.peer = f"{self.client_address[0]}:{self.client_address[1]}"
         self.request_number = 0
-        LOGGER.info("connection_open peer=%s", self.peer)
+        self.client_id = hash(self.peer + b2a_hex(urandom(8)).decode())
+        _clients[self.client_id] = self
+        LOGGER.info("connection_open peer=%s id=%s", self.peer, self.client_id)
 
     def finish(self) -> None:
         LOGGER.info("connection_close peer=%s", getattr(self, "peer", "unknown"))
+        try:
+            _clients.pop(self.client_id)
+        except KeyError:
+            pass
         super().finish()
 
     def handle(self):
