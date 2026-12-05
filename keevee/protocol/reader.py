@@ -5,7 +5,7 @@ from typing import Any, Literal, TypeGuard
 from keevee.engine.store import Entry
 from keevee.error import KeeveeError, ProtocolError
 from keevee.protocol import MAX_SIZE
-from keevee.protocol.types import NotFound, type_casting
+from keevee.protocol.types import Frame, NotFound, type_casting
 
 def parse_bulk_query(data: list[bytes]) -> list[tuple[str, int]]:
     """Bulk query
@@ -48,6 +48,13 @@ def bind_bulk_response(data: list[Entry | object] | list[str | bytes]):
         x += f"{bind(z)},".encode() # type: ignore
         y += stringify(z.value) # type: ignore
     return x[:-1], y
+
+def bind_frame(frame: Frame):
+    header = f"*{len(frame)}".encode()
+    payload = b""
+    for data in frame:
+        payload += f"${len(data)}\r\n{data}".encode()
+    return header + b'\r\n' + payload
 
 class ProtocolReader:
     def __init__(self, stream: BufferedIOBase):
@@ -92,6 +99,19 @@ class ProtocolReader:
 
         if prefix == b"#":
             return float(payload)
+
+        if prefix == b'*':
+            length = int(payload)
+            xdata = []
+            for _ in range(length):
+                subprefix = self.read_exactly(1)
+                key = self.read_line()
+                if subprefix != b'$':
+                    raise ProtocolError("Invalid prefix found!")
+                sublength = int(key)
+                subdata = self.read_exactly(sublength)
+                xdata.append(subdata)
+            return xdata
 
         if prefix == b"$":
             array = payload.split(b',')
