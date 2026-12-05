@@ -18,7 +18,7 @@ class DataMixin(CommandMixin):
     def get(self, name: str) -> Any:
         data = self.execute("GET", name)
         if isinstance(data, list) and len(data) == 1:
-                return data[0]
+            return data[0]
         return data
 
     def mget(self, *names: str) -> list[Any]:

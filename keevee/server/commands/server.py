@@ -1,19 +1,19 @@
 from os import getpid
 from time import perf_counter
 
-from keevee.engine.store import store
+from keevee.engine import operations
 from keevee.server.commands._registry import register
 from keevee.server.utils import Status
 import keevee.server
 
 @register("clear")
 def make_clear():
-    store.clear()
+    operations.clear()
     return Status('ok', "CLEAR")
 
 @register('dbsize')
 def make_size():
-    data = store.size().unwrap()
+    data = operations.size().unwrap()
     return data
 
 @register("serverinfo")

@@ -1,79 +1,67 @@
-from dataclasses import dataclass
-from typing import Any
-from re import compile as re_compile
-
-from keevee.protocol.types import NotFound
-
-from ..utils import Ok, Error, Result
-
-INTEGER = re_compile(r"^[\-]?\d+$")
-FLOAT = re_compile(r"^[\-]?\d+([\.]\d+)")
-
-@dataclass
-class Entry:
-    kind: str
-    value: Any
-    expires_at: float | None = None
-
-def kind_casting(value: Any):
-    if isinstance(value, bytes):
-        return "blob", value
-    if INTEGER.match(value):
-        return "integer", int(value)
-    if FLOAT.match(value):
-        return "float", float(value)
-    return "string", str(value)
-
+from time import time
+from typing import overload
+from keevee.engine.basic import Entry
 
 class KVStore:
     def __init__(self) -> None:
         self._data: dict[str, Entry] = {}
 
-    def set(self, key: str, value: Any):
-        self._data[key] = Entry(*kind_casting(value))
-        return Ok(None)
-    
-    def settyped(self, key: str, typed: str, value: Any):
-        typev, xval = kind_casting(value)
-        if not typev == typed and not typev == "string":
-            return Error(ValueError(f"Type for {key} is invalid, asked for {typed}, got {typev}"))
-        self._data[key] = Entry(typev, xval)
-        return Ok(None)
-    
-    def get(self, key: str) -> Result[Entry, ValueError]:
-        data = self._data.get(key)
-        if not data:
-            return Error(ValueError("Not found"))
-        return Ok(data)
-    
-    def mget(self, *keys: str):
-        x = [self._data.get(key, NotFound) for key in keys]
-        return Ok(x)
-    
-    def mgettype(self, *keys: str):
-        x = [self._data.get(key, Entry("none", "")).kind for key in keys]
-        return Ok(x)
+    def put(self, key: str, entry: Entry):
+        self._data[key] = entry
 
-    def delete(self, key: str) -> Ok[bool]:
-        return Ok(self._data.pop(key, None) is not None)
-    
-    def exists(self, key: str) -> Ok[bool]:
-        return Ok(key in self._data)
+    @overload
+    def fetch(self, key: str) -> Entry | None: ...
 
-    def clear(self) -> Ok[None]:
+    @overload
+    def fetch[T](self, key: str, default: T) -> Entry | T: ...
+
+    def fetch[T](self, key: str, default: T | None = None) -> Entry | T | None:
+        return self._data.get(key, default)
+
+    @overload
+    def fetch_live(self, key: str) -> Entry | None: ...
+
+    @overload
+    def fetch_live[T](self, key: str, default: T) -> Entry | T: ...
+
+    def fetch_live[T](self, key: str, default: T | None = None) -> Entry | T | None:
+        current = time()
+        data = self.fetch(key)
+        if isinstance(data, Entry) and data.expires_at is not None and current < data.expires_at:
+            del self[key]
+            return data
+        if isinstance(data, Entry) and data.expires_at is None:
+            return data
+        return default
+    
+    def keys(self):
+        return self._data.keys()
+    
+    def remove(self, key: str) -> Entry | None:
+        return self._data.pop(key, None)
+    
+    def contains(self, key: str) -> bool:
+        return key in self._data
+
+    def __contains__(self, item: str):
+        return self.contains(item)
+
+    def __getitem__(self, key: str):
+        return self.fetch(key)
+    
+    def __setitem__(self, key: str, value: Entry):
+        return self.put(key, value)
+    
+    def __delitem__(self, key: str):
+        self.remove(key)
+
+    def __len__(self):
+        return len(self._data)
+
+    def __iter__(self):
+        return iter(self._data)
+
+    def clear(self):
         self._data.clear()
-        return Ok(None)
-
-    def size(self) -> Ok[int]:
-        return Ok(len(self._data))
-
-    def typeof(self, key: str) -> Result[str, ValueError]:
-        if not self.exists(key).value:
-            return Error(ValueError("Not found"))
-        data = self._data[key]
-        return Ok(data.kind)
-
-    def keys(self) -> Ok[tuple[str, ...]]:
-        return Ok(tuple(self._data.keys()))
 
 store = KVStore()

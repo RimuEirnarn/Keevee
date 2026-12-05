@@ -1,17 +1,17 @@
 from typing import Any
 
-from keevee.engine.store import store
+from keevee.engine import operations
 from keevee.server.commands._registry import register
 from keevee.server.utils import Status
 
 @register("set")
 def make_set(name: str, value: Any):
-    store.set(name, value)
+    operations.setval(name, value)
     return Status('ok', 'ok')
 
 @register("get")
 def make_get(name: str):
-    data = store.get(name)
+    data = operations.get(name)
     if data.is_error():
         return Status('error', str(data.unwrap_error()))
     xdata = data.unwrap()
@@ -26,17 +26,17 @@ def make_get(name: str):
 
 @register("settyped")
 def make_settyped(name: str, typeof: str, value: Any):
-    res = store.settyped(name, typeof, value)
+    res = operations.settyped(name, typeof, value)
     if res.is_ok():
         return Status('ok', "Set")
     return Status('error', str(res.unwrap_error()))
 
 @register("mget")
 def make_mget(*keys):
-    res = store.mget(*keys).unwrap()
+    res = operations.mget(*keys).unwrap()
     return res
 
 @register("mgettype")
 def make_mgettype(*keys):
-    res = store.mgettype(*keys).unwrap()
+    res = operations.mgettype(*keys).unwrap()
     return res
