@@ -2,6 +2,8 @@
 
 ## Data Operations
 
+### Basic Data Operations
+
 - [x] MSET `MSET key value ...`. Set multiple values.
 - [x] SETNX `SETNX key value`. Set a value only if the key doesn't exist.
 - [x] GETSET `GETSET key value`. Replace a value and return the previous value.
@@ -12,7 +14,28 @@
 - [ ] DECRBY `DECRBY key amount`. Decrement an integer value by the specified amount.
 - [ ] STRLEN `STRLEN key`. Return the length of a string or blob.
 
+### Typed Operations
+
+- [x] SETTYPED `SETTYPED key type value`. Set a value with an explicitly specified type.
+- [x] MGET `MGET key ...`. Retrieve multiple values.
+- [x] MGETTYPE `MGETTYPE key ...`. Retrieve the types of multiple values.
+- [x] TYPEOF `TYPEOF key`. Retrieve the type of a stored value.
+- [x] Implement typed value serialization and deserialization.
+- [x] Implement validation for type declarations and value conversion.
+- [x] Define behavior for operations performed against incompatible value types.
+
 ## Key Operations
+
+### Basic Key Operations
+
+- [x] DELETE `DELETE key ...`. Delete one or multiple keys.
+- [x] EXISTS `EXISTS key ...`. Check whether keys exist.
+- [x] CLEAR `CLEAR`. Remove all stored keys.
+- [x] DBSIZE `DBSIZE`. Return the number of stored keys.
+- [x] KEYS `KEYS pattern`. Retrieve keys matching a pattern.
+- [ ] RENAME `RENAME key new`. Rename a key.
+
+### Expiration
 
 - [ ] EXPIRE `EXPIRE key seconds`. Set the key's expiration time in seconds.
 - [ ] PEXPIRE `PEXPIRE key ms`. Set the key's expiration time in milliseconds.
@@ -20,17 +43,131 @@
 - [ ] TTL `TTL key`. Return the key's remaining time to live in seconds.
 - [ ] PTTL `PTTL key`. Return the key's remaining time to live in milliseconds.
 - [ ] PERSIST `PERSIST key`. Remove the key's expiration time.
-- [ ] RENAME `RENAME key new`. Rename a key.
+- [x] Implement automatic expiration checks when accessing keys.
+- [x] Ensure expired keys are treated as nonexistent.
+- [ ] Ensure expiration metadata is preserved or appropriately discarded during key operations. (???)
 
 ## Server Operations
 
+### Connection Management
+
+- [ ] CLIENT ID `CLIENT ID`. Retrieve the current client's connection ID.
+- [ ] CLIENT LIST `CLIENT LIST`. Retrieve all active client connections.
+- [ ] Implement connection ID generation and tracking.
+- [ ] Implement client connection registration and cleanup.
+
+### Server Information
+
+- [x] PING `PING`. Test server connectivity.
+- [ ] TIME `TIME`. Return the server's current time.
+- [ ] INFO `INFO [section]`. Return server information based on the requested section.
+
+### Persistence
+
 - [ ] SAVE `SAVE`. Persist all database data.
-- [ ] BGSAVE `BGSAVE`. Persist all database data, saving them in background.
-- [ ] CLIENT, `CLIENT ID` and `CLIENT LIST`, retrieve the client's connection ID, and all connection lists.
-- [ ] TIME `TIME`. Return the server's time.
-- [ ] INFO `INFO [section]`. Return server information based on the section.
+- [ ] BGSAVE `BGSAVE`. Persist all database data in the background.
+- [ ] Define the database persistence format.
+- [ ] Implement database serialization and deserialization.
+- [ ] Implement database loading during server initialization.
+- [ ] Handle persistence failures and corrupted database files.
+
+### Lifecycle
+
 - [ ] SHUTDOWN `SHUTDOWN`. Gracefully shut down the database server.
+- [x] Ensure active connections are properly closed during shutdown.
+- [ ] Ensure pending operations are completed before shutdown.
+- [ ] Ensure background persistence operations are handled safely.
 
-## Server
+## Protocol & Serialization
 
-- [x] Make the server concurrent
+### Request Parsing
+
+- [x] Implement reliable request framing. (Yeah, yeah, pretty reliable)
+- [x] Support CRLF-delimited request headers.
+- [x] Support length-prefixed raw payloads.
+- [x] Ensure payload lengths are measured in bytes.
+- [x] Handle partial headers and payloads.
+- [x] Handle multiple requests received through a single connection.
+- [x] Handle malformed requests and invalid arguments.
+- [x] Define behavior for empty arguments and whitespace-containing values.
+
+### Response Serialization
+
+- [x] Standardize response prefixes and their semantics.
+- [x] Implement success responses (`+`).
+- [x] Implement error responses (`-`).
+- [x] Implement integer responses (`:`).
+- [x] Implement float responses (`#`).
+- [x] Implement bulk/blob responses (`$`).
+- [x] Implement null responses (`_`).
+- [x] Implement typed response serialization.
+- [x] Ensure client-side response parsing matches server-side serialization.
+
+### Protocol Edge Cases
+
+- [x] Resolve the `$` prefix collision between key-list responses and typed response headers.
+- [ ] Ensure KEYS responses can represent arbitrary valid keys.
+- [ ] Handle keys containing whitespace.
+- [ ] Define behavior for empty keys.
+- [ ] Ensure delimiters and special characters cannot break message framing.
+- [ ] Add payload and header size limits.
+- [ ] Add argument-count limits.
+
+## Engine & Storage
+
+### KVStore
+
+- [x] Finalize the KVStore storage interface.
+- [x] Keep direct internal storage access encapsulated.
+- [ ] Implement thread-safe storage access.
+- [x] Use appropriate locking for compound operations.
+- [x] Ensure atomicity of read-modify-write operations.
+- [x] Ensure MSET and other multi-key operations have consistent atomicity guarantees.
+- [x] Define consistent missing-key behavior across operations.
+
+### Engine Operations
+
+- [x] Separate data, keys, and common operations.
+- [x] Implement shared operation utilities in `common.py`.
+- [x] Keep command-specific semantics inside engine operations.
+- [x] Ensure server commands delegate to engine operations rather than directly manipulating storage.
+- [x] Ensure client commands mirror the supported server command interface.
+
+## Server Infrastructure
+
+- [x] Make the server concurrent.
+- [x] Ensure connection failures do not affect other clients.
+- [x] Ensure client disconnections are cleaned up correctly.
+- [x] Ensure requests and responses remain ordered per connection.
+- [x] Handle connection termination during incomplete requests.
+- [x] Ensure concurrent operations cannot corrupt storage.
+- [x] Implement graceful connection handling during shutdown.
+- [x] Add basic server-side connection and request logging.
+
+## Testing & Documentation
+
+### Testing
+
+- [ ] Test all implemented commands independently.
+- [ ] Test missing-key behavior.
+- [ ] Test invalid argument handling.
+- [ ] Test incompatible value types.
+- [ ] Test empty strings and binary payloads.
+- [ ] Test keys containing whitespace and special characters.
+- [ ] Test concurrent reads and writes.
+- [ ] Test concurrent read-modify-write operations.
+- [ ] Test expiration boundaries.
+- [ ] Test multiple requests over a single connection.
+- [ ] Test malformed and incomplete protocol messages.
+- [ ] Test client disconnection and server shutdown.
+- [ ] Test persistence and database recovery.
+
+### Documentation
+
+- [ ] Document supported commands and their syntax.
+- [ ] Document command return values and error behavior.
+- [ ] Document supported data types.
+- [ ] Document the request and response protocol.
+- [ ] Document client and server APIs.
+- [ ] Document storage and engine architecture.
+- [ ] Provide basic usage examples.
