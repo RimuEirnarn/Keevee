@@ -1,14 +1,16 @@
-from typing import Any
+from typing import Any, Sequence
 
 from keevee.client.types import CommandMixin
 from keevee.protocol.types import Blob
 
+def cast(val: Any):
+    if isinstance(val, bytes):
+        return Blob(val)
+    return val
+
 class DataMixin(CommandMixin):
     def set(self, name: str, value: str | int | float | Blob | bytes):
-        data = value
-        if isinstance(data, bytes):
-            data = Blob(data)
-        return self.execute("SET", name, data) == 'OK'
+        return self.execute("SET", name, cast(value)) == 'OK'
 
     def settyped(self, name: str, typeof: str, data: Any):
         if isinstance(data, bytes) and typeof == "blob":
@@ -28,3 +30,9 @@ class DataMixin(CommandMixin):
     def mgettype(self, *names) -> list[str]:
         x = self.execute("MGETTYPE", *names)
         return x
+
+    def mset(self, *pairs: tuple[str, Any]):
+        bare = []
+        for pair in pairs:
+            bare.extend(pair)
+        return self.execute("MSET", *bare)
