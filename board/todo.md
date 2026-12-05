@@ -1,20 +1,28 @@
-# Tasklist
+# TODO
 
-- [ ] MSET `MSET key value ...` (Set multiple values)
-- [ ] SETNX `SETNX key value` (Set if key doesn't exists)
-- [ ] GETSET `GETSET key value` (Replaces key by value and return old value)
-- [ ] APPEND `APPEND key value` (Append value to key if they're string or blob)
-- [ ] INCR `INCR key` (Increment a number of `key` by 1)
-- [ ] DECR `DECR key` (Decrement a number of `key` by 2)
-- [ ] INCRBY `INCRBY key amount` (Increment a number of `key` by `amount`)
-- [ ] DECRBY `DECRBY key amount` (Decrement a number of `key` by `amount`)
-- [ ] STRLEN `STRLEN key` (Return length of key)
-- [ ] EXPIRE `EXPIRE key seconds` (Sets key's expiration time to `seconds`)
-- [ ] PEXPIRE `PEXPIRE key ms` (Sets key's expiration time in ms to `ms`)
-- [ ] EXPIREAT `EXPIREAT key <ts>` (Sets key's expiration time to a timestamp `ts`)
-- [ ] TTL `TTL key` (Return key's time to live)
-- [ ] PTTL `PTTL key` (Return key's TTL in ms)
-- [ ] PERSIST `PERSIST key` (Remove key's expiration time)
-- [ ] RENAME `RENAME key new` (Rename `key` to `new`)
-- [ ] SAVE `SAVE` (Push all data to database)
-- [ ] SHUTDOWN `SHUTDOWN` (Kills the database)
+## Data Operations
+
+- [ ] MSET `MSET key value ...` — Set multiple values.
+- [ ] SETNX `SETNX key value` — Set a value only if the key doesn't exist.
+- [ ] GETSET `GETSET key value` — Replace a value and return the previous value.
+- [ ] APPEND `APPEND key value` — Append data to an existing string or blob.
+- [ ] INCR `INCR key` — Increment an integer value by 1.
+- [ ] DECR `DECR key` — Decrement an integer value by 1.
+- [ ] INCRBY `INCRBY key amount` — Increment an integer value by the specified amount.
+- [ ] DECRBY `DECRBY key amount` — Decrement an integer value by the specified amount.
+- [ ] STRLEN `STRLEN key` — Return the length of a string or blob.
+
+## Key Operations
+
+- [ ] EXPIRE `EXPIRE key seconds` — Set the key's expiration time in seconds.
+- [ ] PEXPIRE `PEXPIRE key ms` — Set the key's expiration time in milliseconds.
+- [ ] EXPIREAT `EXPIREAT key <ts>` — Set the key's expiration to an absolute timestamp.
+- [ ] TTL `TTL key` — Return the key's remaining time to live in seconds.
+- [ ] PTTL `PTTL key` — Return the key's remaining time to live in milliseconds.
+- [ ] PERSIST `PERSIST key` — Remove the key's expiration time.
+- [ ] RENAME `RENAME key new` — Rename a key.
+
+## Server Operations
+
+- [ ] SAVE `SAVE` — Persist all database data.
+- [ ] SHUTDOWN `SHUTDOWN` — Gracefully shut down the database server.
