@@ -18,6 +18,15 @@ def settyped(key: str, typed: str, value: Any):
         store.put(key, Entry(typev, xval))
         return Ok(None)
 
+def mset(*pairs: Any):
+    if len(pairs) % 2 != 0:
+        return Error(ValueError("Pairs must come in even length"))
+    with store.atomic():
+        for index in range(0, len(pairs), 2):
+            key, value = pairs[index:index+2]
+            store.put(key, Entry(*kind_casting(value)))
+    return Ok(None)
+
 def get(key: str) -> Result[Entry, ValueError]:
     with store.atomic():
         data = store.fetch_live(key)

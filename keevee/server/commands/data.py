@@ -31,6 +31,13 @@ def make_settyped(name: str, typeof: str, value: Any):
         return Status('ok', "Set")
     return Status('error', str(res.unwrap_error()))
 
+@register("mset")
+def make_mset(*pairs: Any):
+    res = operations.mset(*pairs)
+    if res.is_error():
+        return Status('error', 'Failed to set')
+    return Status('ok', f'Set {len(pairs)//2}')
+
 @register("mget")
 def make_mget(*keys):
     res = operations.mget(*keys).unwrap()
