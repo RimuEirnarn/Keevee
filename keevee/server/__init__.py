@@ -146,8 +146,11 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
         return b'-UNKNOWN RESPONSE\r\n'
 
 
-class KeeveeServer(socketserver.TCPServer):
+class KeeveeServer(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
+    daemon_threads = True
+    request_queue_size = 128
+    block_on_close = False
 
 
 def start_server(host: str = "127.0.0.1", port: int = 6371, log_level: int = logging.INFO):

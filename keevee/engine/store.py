@@ -1,3 +1,4 @@
+from threading import RLock
 from time import time
 from typing import overload
 from keevee.engine.basic import Entry
@@ -5,6 +6,10 @@ from keevee.engine.basic import Entry
 class KVStore:
     def __init__(self) -> None:
         self._data: dict[str, Entry] = {}
+        self._lock = RLock()
+
+    def atomic(self):
+        return self._lock
 
     def put(self, key: str, entry: Entry):
         self._data[key] = entry

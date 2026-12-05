@@ -26,3 +26,7 @@
 
 - [ ] SAVE `SAVE` — Persist all database data.
 - [ ] SHUTDOWN `SHUTDOWN` — Gracefully shut down the database server.
+
+## Server
+
+- [x] Make the server concurrent

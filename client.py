@@ -1,4 +1,4 @@
-from time import perf_counter
+from time import perf_counter, sleep
 
 from keevee.client.connection import Connection
 
@@ -25,4 +25,5 @@ client_end = perf_counter()
 server_end = float(x.split('!')[1])
 print(f"Performance timing: {server_end-start}s (Server-side) | {client_end-start}s (Client-side)")
 db.clear()
+sleep(10)
 db.close()
