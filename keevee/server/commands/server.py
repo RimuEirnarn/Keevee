@@ -1,5 +1,5 @@
 from os import getpid
-from time import perf_counter
+from time import perf_counter, time
 
 from keevee.engine import operations
 from keevee.server.commands._registry import register
@@ -27,3 +27,7 @@ def server_ping():
     server_time = perf_counter()
     response = f'PONG!{server_time}'
     return Status("ok", response)
+
+@register("time")
+def server_time():
+    return Status("ok", str(time()))
