@@ -54,6 +54,7 @@ def client_to_entries(seq: "Sequence[KeeveeHandler]") -> list[Entry]:
     return x
 
 @register("clear")
+@register('dbflush')
 def make_clear():
     operations.clear()
     return Status('ok', "CLEAR")
