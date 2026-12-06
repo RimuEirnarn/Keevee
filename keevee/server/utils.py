@@ -1,13 +1,26 @@
-from typing import Any, Literal
-from dataclasses import dataclass
+from time import time
+from typing import Any, Literal, TYPE_CHECKING
+from dataclasses import dataclass, field
 
 from keevee.engine.store import Entry
 from keevee.utils import Result
 
+if TYPE_CHECKING:
+    from keevee.server import KeeveeHandler
 @dataclass(frozen=True, slots=True)
 class Status:
     kind: Literal['error', 'ok']
     message: str
+
+@dataclass(slots=True)
+class ServerStats:
+    started_at: float = field(default_factory=time)
+    total_connections_received: int = 0
+    total_commands_processed: int = 0
+
+@dataclass(slots=True)
+class ClientRegistry:
+    clients: dict[int, "KeeveeHandler"] = field(default_factory=dict)
 
 def unwrap(res: Result[Any, Any]):
     if res.is_ok():

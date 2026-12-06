@@ -21,6 +21,12 @@ def keys() -> Ok[tuple[str, ...]]:
     with store.atomic():
         return Ok(tuple(store.keys()))
 
+def keys_with_expiretime() -> Ok[tuple[tuple[str, float | None], ...]]:
+    default = Entry("none", None)
+    with store.atomic():
+        mapped = tuple((key, store.fetch(key, default).expires_at) for key in store)
+        return Ok(mapped)
+
 def exists(*keys: str) -> Ok[int]:
     with store.atomic():
         data = sum([store.contains(key) for key in keys])

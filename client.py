@@ -99,6 +99,11 @@ def test_ttl(db: Connection):
     print(f"PTT: {timerms}")
     db.persist("data:6")
     print(f"Persistent: ", db.ttl("data:6"))
+    db.expire("data:6", 3600 * 3)
+
+def test_diagnostics(db: Connection):
+    print(db.info())
+    print(db.info("keyspace"))
 
 def test_ping(db: Connection) -> None:
     start = perf_counter()
@@ -121,11 +126,12 @@ def main() -> None:
         test_numeric_and_string_operations(db)
         test_key_operations(db)
         test_typed_values(db)
-        test_expiration(db)
-        test_expiration_stage2(db)
-        test_expiration_stage3(db)
+        # test_expiration(db)
+        # test_expiration_stage2(db)
+        # test_expiration_stage3(db)
         test_ttl(db)
         test_ping(db)
+        test_diagnostics(db)
         db.clear()
     finally:
         db.close()

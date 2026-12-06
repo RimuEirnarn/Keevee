@@ -20,3 +20,6 @@ class ServerMixin(CommandMixin):
     
     def server_time(self):
         return float(self.execute("TIME"))
+
+    def info(self, section: str = ""):
+        return self.execute("INFO", section)

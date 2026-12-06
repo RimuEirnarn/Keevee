@@ -2,18 +2,22 @@ from os import getpid, urandom
 from binascii import b2a_hex
 import socketserver
 import logging
+from threading import RLock
+from time import time
 
 from keevee.error import ProtocolError
 from keevee.protocol.reader import ProtocolReader, bind_bulk_response, bind_frame
 from keevee.protocol.request import read_request
 from keevee.protocol.types import Frame
 from keevee.server.commands._registry import REGISTRY
-from keevee.server.utils import Status
+from keevee.server.utils import Status, ClientRegistry, ServerStats
 
 
 LOGGER = logging.getLogger("keevee.server")
 _server: KeeveeServer | None = None
 _clients: dict[int, KeeveeHandler] = {}
+_serverlock = RLock()
+
 
 def configure_logging(level: int = logging.INFO) -> None:
     handler = logging.StreamHandler()
@@ -31,29 +35,39 @@ def get_server() -> KeeveeServer:
         raise RuntimeError("Server was not started")
     return _server
 
+def serverlock():
+    return get_server().lock
+
 def get_clients():
-    return _clients
+    return get_server().clients
 
 class KeeveeHandler(socketserver.StreamRequestHandler):
     peer: str
     request_number: int
     client_id: int
+    since: float
 
     def setup(self) -> None:
-        super().setup()
-        self.peer = f"{self.client_address[0]}:{self.client_address[1]}"
-        self.request_number = 0
-        self.client_id = hash(self.peer + b2a_hex(urandom(8)).decode())
-        _clients[self.client_id] = self
+        with serverlock():
+            super().setup()
+            server = get_server()
+            self.peer = f"{self.client_address[0]}:{self.client_address[1]}"
+            self.request_number = 0
+            self.since = time()
+            self.client_id = hash(self.peer + b2a_hex(urandom(8)).decode())
+            server.clients.clients[self.client_id] = self
+            server.stats.total_connections_received += 1
         LOGGER.info("connection_open peer=%s id=%s", self.peer, self.client_id)
 
     def finish(self) -> None:
         LOGGER.info("connection_close peer=%s", getattr(self, "peer", "unknown"))
-        try:
-            _clients.pop(self.client_id)
-        except KeyError:
-            pass
-        super().finish()
+        with serverlock():
+            try:
+                server = get_server()
+                server.clients.clients.pop(self.client_id)
+            except KeyError:
+                pass
+            super().finish()
 
     def handle(self):
         reader = ProtocolReader(self.rfile)
@@ -62,6 +76,8 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
             try:
                 args = read_request(reader)
                 self.request_number += 1
+                with serverlock():
+                    get_server().stats.total_commands_processed += 1
                 LOGGER.info(
                     "request_received peer=%s request=%d args=%s",
                     self.peer,
@@ -170,7 +186,10 @@ class KeeveeServer(socketserver.ThreadingTCPServer):
     daemon_threads = True
     request_queue_size = 128
     block_on_close = False
-
+    __version__ = "0.0.1"
+    stats = ServerStats()
+    clients = ClientRegistry()
+    lock = RLock()
 
 def start_server(host: str = "127.0.0.1", port: int = 6371, log_level: int = logging.INFO):
     import keevee.server.commands
@@ -180,9 +199,11 @@ def start_server(host: str = "127.0.0.1", port: int = 6371, log_level: int = log
     LOGGER.info("registered_commands=%s total=%s", sorted(REGISTRY), len(REGISTRY))
     with KeeveeServer((host, port), KeeveeHandler) as server:
         _server = server
+        server.stats.started_at = time()
         try:
             server.serve_forever()
         except KeyboardInterrupt:
             LOGGER.info("Have a great day~")
             server.shutdown()
+            server.stats.started_at = -1
             _server = None
