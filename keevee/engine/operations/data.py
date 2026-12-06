@@ -5,18 +5,28 @@ from keevee.engine.store import store
 from keevee.protocol.types import NotFound
 from keevee.utils import Error, Ok, Result
 
+def _incr(key: str, value: int):
+    with store.atomic():
+        past = store.fetch_live(key)
+        if not past:
+            return Error(ValueError("Not found"))
+        if not past.kind == "integer":
+            return Error(ValueError("Type mismatch"))
+        past.value += value
+        return Ok("OK")
+
 def setval(key: str, value: Any):
     with store.atomic():
         store.put(key, Entry(*kind_casting(value)))
-        return Ok(None)
+        return Ok("Set")
 
 def settyped(key: str, typed: str, value: Any):
     with store.atomic():
         typev, xval = kind_casting(value)
         if not typev == typed and not typev == "string":
             return Error(ValueError(f"Type for {key} is invalid, asked for {typed}, got {typev}"))
-        store.put(key, Entry(typev, xval))
-        return Ok(None)
+        store.put(key, entry=Entry(typev, xval))
+        return Ok("Set")
 
 def mset(*pairs: Any):
     if len(pairs) % 2 != 0:
@@ -25,7 +35,7 @@ def mset(*pairs: Any):
         for index in range(0, len(pairs), 2):
             key, value = pairs[index:index+2]
             store.put(key, Entry(*kind_casting(value)))
-    return Ok(None)
+    return Ok("Set")
 
 def get(key: str) -> Result[Entry, ValueError]:
     with store.atomic():
@@ -47,7 +57,7 @@ def mgettype(*keys: str):
 def setnx(key: str, value: Any):
     with store.atomic():
         if store.fetch_live(key):
-            return Error(NameError(f"{key!r} is present"))
+            return Error(NameError("exists"))
         store.put(key, Entry(*kind_casting(value)))
         return Ok("set")
 
@@ -71,3 +81,6 @@ def append(key: str, value: str | bytes) -> Result[str, ValueError]:
             return Error(ValueError(f"Cannot append on string with blob"))
         past.value += value if isinstance(value, bytes) else value.encode()
         return Ok("OK")
+
+def incr(key: str):
+    return _incr(key, 1)

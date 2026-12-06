@@ -11,12 +11,12 @@ def cast(val: Any):
 
 class DataMixin(CommandMixin):
     def set(self, name: str, value: str | int | float | Blob | bytes):
-        return self.execute("SET", name, cast(value)) == 'OK'
+        self.execute("SET", name, cast(value))
 
     def settyped(self, name: str, typeof: str, data: Any):
         if isinstance(data, bytes) and typeof == "blob":
             data = Blob(data)
-        return self.execute("SETTYPED", name, typeof, data)
+        self.execute("SETTYPED", name, typeof, data)
 
     def get(self, name: str) -> Any:
         data = self.execute("GET", name)
@@ -36,7 +36,7 @@ class DataMixin(CommandMixin):
         bare = []
         for pair in pairs:
             bare.extend(pair)
-        return self.execute("MSET", *bare)
+        self.execute("MSET", *bare)
 
     def setnx(self, name: str, value: Any) -> bool:
         try:
@@ -48,4 +48,7 @@ class DataMixin(CommandMixin):
         return self.execute("GETSET", name, value)
 
     def append(self, key: str, value: str | bytes):
-        return self.execute("APPEND", key, value)
+        self.execute("APPEND", key, value)
+
+    def incr(self, key: str):
+        self.execute("INCR", key)

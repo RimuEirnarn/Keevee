@@ -3,6 +3,12 @@ from typing import Any
 from keevee.engine import operations
 from keevee.server.commands._registry import register
 from keevee.server.utils import Status
+from keevee.utils import Result
+
+def unwrap(res: Result[Any, Any]):
+    if res.is_ok():
+        return Status('ok', str(res.unwrap()))
+    return Status("error", str(res.unwrap_error()))
 
 @register("set")
 def make_set(name: str, value: Any):
@@ -27,16 +33,12 @@ def make_get(name: str):
 @register("settyped")
 def make_settyped(name: str, typeof: str, value: Any):
     res = operations.settyped(name, typeof, value)
-    if res.is_ok():
-        return Status('ok', "Set")
-    return Status('error', str(res.unwrap_error()))
+    return unwrap(res)
 
 @register("mset")
 def make_mset(*pairs: Any):
     res = operations.mset(*pairs)
-    if res.is_error():
-        return Status('error', 'Failed to set')
-    return Status('ok', f'Set {len(pairs)//2}')
+    return unwrap(res)
 
 @register("mget")
 def make_mget(*keys):
@@ -51,7 +53,7 @@ def make_mgettype(*keys):
 @register("setnx")
 def make_setnx(key: str, value: Any):
     res = operations.setnx(key, value)
-    return Status("ok", 'set') if res.is_ok() else Status('error', 'exists')
+    return unwrap(res)
 
 @register("getset")
 def make_getset(key: str, value: Any):
@@ -61,6 +63,8 @@ def make_getset(key: str, value: Any):
 @register("append")
 def make_append(key: str, value: str | bytes):
     res = operations.append(key, value)
-    if res.is_ok():
-        return Status('ok', res.unwrap())
-    return Status('error', str(res.unwrap_error()))
+    return unwrap(res)
+
+@register('incr')
+def make_incr(key: str):
+    return unwrap(operations.incr(key))
