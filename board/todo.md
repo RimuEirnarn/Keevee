@@ -8,7 +8,7 @@
 - [x] SETNX `SETNX key value`. Set a value only if the key doesn't exist.
 - [x] GETSET `GETSET key value`. Replace a value and return the previous value.
 - [x] APPEND `APPEND key value`. Append data to an existing string or blob.
-- [ ] INCR `INCR key`. Increment an integer value by 1.
+- [x] INCR `INCR key`. Increment an integer value by 1.
 - [ ] DECR `DECR key`. Decrement an integer value by 1.
 - [ ] INCRBY `INCRBY key amount`. Increment an integer value by the specified amount.
 - [ ] DECRBY `DECRBY key amount`. Decrement an integer value by the specified amount.
