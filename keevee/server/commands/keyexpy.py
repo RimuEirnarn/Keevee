@@ -14,3 +14,7 @@ def make_pexpire(key: str, timed: float):
 @register("expireat")
 def make_expireat(key: str, timed: float):
     return unwrap(operations.expireat(key, float(timed)))
+
+@register("ttl")
+def make_ttl(key: str):
+    return operations.ttl(key).unwrap()

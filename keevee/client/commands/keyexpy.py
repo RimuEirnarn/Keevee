@@ -10,3 +10,6 @@ class KeyExpirityMixin(CommandMixin):
 
     def expireat(self, key: str, time: float):
         self.execute("EXPIREAT", key, time)
+
+    def ttl(self, key: str) -> float:
+        return self.execute("TTL", key)

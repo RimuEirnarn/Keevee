@@ -23,3 +23,10 @@ def expirems(key: str, timed: float):
 
 def expireat(key: str, timed: float):
     return _expire(key, timed)
+
+def ttl(key: str):
+    with store.atomic():
+        past = store.fetch_live(key)
+        if not past:
+            return Ok(-2)
+        return Ok(past.expires_at or -1)

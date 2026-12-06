@@ -1,4 +1,5 @@
 from contextlib import suppress
+from datetime import datetime
 from time import perf_counter, sleep, time
 
 from keevee.client.connection import Connection
@@ -89,6 +90,12 @@ def test_expiration_stage3(db: Connection):
     with suppress(KeeveeError):
         db.get("data:5")
 
+def test_ttl(db: Connection):
+    db.set('data:5', "valid for 3 hours")
+    db.expire("data:5", 3600 * 3)
+    timer = datetime.fromtimestamp(db.ttl("data:5"))
+    print(f"TTL: {timer.isoformat()}")
+
 def test_ping(db: Connection) -> None:
     start = perf_counter()
     response = db.ping()
@@ -113,6 +120,7 @@ def main() -> None:
         test_expiration(db)
         test_expiration_stage2(db)
         test_expiration_stage3(db)
+        test_ttl(db)
         test_ping(db)
         db.clear()
     finally:
