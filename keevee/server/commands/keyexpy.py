@@ -1,0 +1,8 @@
+from keevee.engine import operations
+from keevee.server.commands._registry import register
+from keevee.server.utils import unwrap
+
+
+@register("expire")
+def make_expire(key: str, timed: float):
+    return unwrap(operations.expire(key, float(timed)))

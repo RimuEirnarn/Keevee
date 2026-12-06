@@ -2,13 +2,7 @@ from typing import Any
 
 from keevee.engine import operations
 from keevee.server.commands._registry import register
-from keevee.server.utils import Status
-from keevee.utils import Result
-
-def unwrap(res: Result[Any, Any]):
-    if res.is_ok():
-        return Status('ok', str(res.unwrap()))
-    return Status("error", str(res.unwrap_error()))
+from keevee.server.utils import Status, unwrap
 
 @register("set")
 def make_set(name: str, value: Any):

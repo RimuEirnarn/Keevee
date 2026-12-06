@@ -1,44 +1,104 @@
+from contextlib import suppress
 from time import perf_counter, sleep
 
 from keevee.client.connection import Connection
+from keevee.error import KeeveeError
 
-db = Connection("127.0.0.1", 6371)
-print(db.execute("SERVERINFO"))
-db.set("name", "Rimu Aerisya")
-db.set('rank', "T0")
-db.set("level", 100)
-db.set('something', b'123\x03\x93')
-db.set('broken:1', "haha")
-db.mset(("data:1", "T0"), ("data:2", "T1"))
-db.setnx("data:3", "2")
-if db.setnx("data:3", "3") is False:
-    print("Failed to set, as expected")
-print("rank", db.getset("rank", "T1"))
-print("data:4", db.getset("data:4", "999"))
-db.incr("level")
-db.decr('level')
-db.incrby("level", 20)
-db.decrby("level", 5)
-db.rename("data:4", "unused")
-db.append('rank', ".5")
-print(db.get("name"))
-print(db.strlen("name"))
-print(db.get('something'))
-print(db.keys())
-print(db.size())
-print(db.exists("name"))
-print(db.typeof("name"))
-db.delete('rank')
-db.delete('unused')
-db.settyped("rank", "float", "3.1")
-print(db.size())
-print(db.mget("name", "rank", "level", "something", "broken:1"))
-print(db.mgettype("name", "rank", "level", "something", "broken:1"))
-start = perf_counter()
-x = db.ping()
-client_end = perf_counter()
-server_end = float(x.split('!')[1])
-print(f"Performance timing: {server_end-start}s (Server-side) | {client_end-start}s (Client-side)")
-db.clear()
-# sleep(10)
-db.close()
+HOST = "127.0.0.1"
+PORT = 6371
+
+
+def test_server(db: Connection) -> None:
+    print("Server info:", db.execute("SERVERINFO"))
+
+
+def test_basic_values(db: Connection) -> None:
+    db.set("name", "Rimu Aerisya")
+    db.set("rank", "T0")
+    db.set("level", 100)
+    db.set("something", b"123\x03\x93")
+    db.set("broken:1", "haha")
+
+    db.mset(("data:1", "T0"), ("data:2", "T1"))
+
+
+def test_conditional_and_replace(db: Connection) -> None:
+    db.setnx("data:3", "2")
+    if db.setnx("data:3", "3") is False:
+        print("SETNX data:3: key already exists")
+
+    print("GETSET rank:", db.getset("rank", "T1"))
+    print("GETSET data:4:", db.getset("data:4", "999"))
+
+
+def test_numeric_and_string_operations(db: Connection) -> None:
+    db.incr("level")
+    db.decr("level")
+    db.incrby("level", 20)
+    db.decrby("level", 5)
+    db.append("rank", ".5")
+
+    print("name:", db.get("name"))
+    print("name length:", db.strlen("name"))
+    print("something:", db.get("something"))
+
+
+def test_key_operations(db: Connection) -> None:
+    db.rename("data:4", "unused")
+
+    print("keys:", db.keys())
+    print("database size:", db.size())
+    print("name exists:", db.exists("name"))
+    print("name type:", db.typeof("name"))
+
+    db.delete("rank")
+    db.delete("unused")
+
+
+def test_typed_values(db: Connection) -> None:
+    db.settyped("rank", "float", "3.1")
+
+    keys = ("name", "rank", "level", "something", "broken:1")
+    print("database size:", db.size())
+    print("values:", db.mget(*keys))
+    print("types:", db.mgettype(*keys))
+
+
+def test_expiration(db: Connection) -> None:
+    db.set("data:5", "valid for 2 seconds")
+    db.expire("data:5", 1)
+    assert db.get("data:5")
+    sleep(1)
+    with suppress(KeeveeError):
+        db.get("data:5")
+
+def test_ping(db: Connection) -> None:
+    start = perf_counter()
+    response = db.ping()
+    client_end = perf_counter()
+    server_end = float(response.split("!")[1])
+
+    print(
+        f"Performance timing: {server_end - start:.6f}s (server) | "
+        f"{client_end - start:.6f}s (client)"
+    )
+
+
+def main() -> None:
+    db = Connection(HOST, PORT)
+    try:
+        test_server(db)
+        test_basic_values(db)
+        test_conditional_and_replace(db)
+        test_numeric_and_string_operations(db)
+        test_key_operations(db)
+        test_typed_values(db)
+        test_expiration(db)
+        test_ping(db)
+        db.clear()
+    finally:
+        db.close()
+
+
+if __name__ == "__main__":
+    main()
