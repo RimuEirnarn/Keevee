@@ -29,9 +29,13 @@ def setval(key: str, value: Any):
 def settyped(key: str, typed: str, value: Any):
     with store.atomic():
         typev, xval = kind_casting(value)
-        if not typev == typed and not typev == "string":
+        if not typev == typed and not typev == "string" and typev not in ('integer', "float"):
             return Error(ValueError(f"Type for {key} is invalid, asked for {typed}, got {typev}"))
-        store.put(key, entry=Entry(typev, xval))
+        try:
+            assert typed in ("string", "blob", "integer", "float")
+        except AssertionError as e:
+            return Error(e)
+        store.put(key, entry=Entry(typed, xval))
         return Ok("Set")
 
 def mset(*pairs: Any):
