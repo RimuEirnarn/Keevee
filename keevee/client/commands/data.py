@@ -55,3 +55,6 @@ class DataMixin(CommandMixin):
     
     def decr(self, key: str):
         self.execute("DECR", key)
+
+    def incrby(self, key: str, value: int):
+        self.execute("INCRBY", key, value)

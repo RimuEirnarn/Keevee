@@ -7,6 +7,8 @@ from keevee.utils import Error, Ok, Result
 
 def _incr(key: str, value: int):
     with store.atomic():
+        if not isinstance(value, int):
+            return Error(ValueError("Value must be integer"))
         past = store.fetch_live(key)
         if not past:
             return Error(ValueError("Not found"))
@@ -87,3 +89,6 @@ def incr(key: str):
 
 def decr(key: str):
     return _incr(key, -1)
+
+def incrby(key: str, value: int):
+    return _incr(key, value)
