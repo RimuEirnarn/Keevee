@@ -46,3 +46,6 @@ class DataMixin(CommandMixin):
 
     def getset(self, name: str, value: Any) -> Any:
         return self.execute("GETSET", name, value)
+
+    def append(self, key: str, value: str | bytes):
+        return self.execute("APPEND", key, value)

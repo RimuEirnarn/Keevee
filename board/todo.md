@@ -7,7 +7,7 @@
 - [x] MSET `MSET key value ...`. Set multiple values.
 - [x] SETNX `SETNX key value`. Set a value only if the key doesn't exist.
 - [x] GETSET `GETSET key value`. Replace a value and return the previous value.
-- [ ] APPEND `APPEND key value`. Append data to an existing string or blob.
+- [x] APPEND `APPEND key value`. Append data to an existing string or blob.
 - [ ] INCR `INCR key`. Increment an integer value by 1.
 - [ ] DECR `DECR key`. Decrement an integer value by 1.
 - [ ] INCRBY `INCRBY key amount`. Increment an integer value by the specified amount.
@@ -59,7 +59,7 @@
 ### Server Information
 
 - [x] PING `PING`. Test server connectivity.
-- [ ] TIME `TIME`. Return the server's current time.
+- [x] TIME `TIME`. Return the server's current time.
 - [ ] INFO `INFO [section]`. Return server information based on the requested section.
 
 ### Persistence

@@ -56,3 +56,18 @@ def getset(key: Any, value: Any) -> Ok[Entry | None]:
         past = store.fetch_live(key, None)
         store.put(key, Entry(*kind_casting(value)))
         return Ok(past)
+
+def append(key: str, value: str | bytes) -> Result[str, ValueError]:
+    with store.atomic():
+        past = store.fetch_live(key, None)
+        if not past:
+            return Error(ValueError("Not found"))
+        if past.kind not in ("string", "blob"):
+            return Error(ValueError(f"Type fails, got {past.kind}"))
+        if past.kind == "string" and isinstance(value, str):
+            past.value += value
+            return Ok("OK")
+        if past.kind == 'string' and isinstance(value, bytes):
+            return Error(ValueError(f"Cannot append on string with blob"))
+        past.value += value if isinstance(value, bytes) else value.encode()
+        return Ok("OK")

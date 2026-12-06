@@ -57,3 +57,10 @@ def make_setnx(key: str, value: Any):
 def make_getset(key: str, value: Any):
     res = operations.getset(key, value).unwrap()
     return None if not res else [res]
+
+@register("append")
+def make_append(key: str, value: str | bytes):
+    res = operations.append(key, value)
+    if res.is_ok():
+        return Status('ok', res.unwrap())
+    return Status('error', str(res.unwrap_error()))
