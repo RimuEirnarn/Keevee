@@ -1,3 +1,4 @@
+from datetime import datetime
 from os import getpid
 from time import perf_counter, time
 from platform import python_version as python_v
@@ -78,7 +79,7 @@ def server_ping():
 
 @register("time")
 def server_time():
-    return Status("ok", str(time()))
+    return Status("ok", str(datetime.now().isoformat()))
 
 @register("info")
 def server_xinfo(section: str = ""):
