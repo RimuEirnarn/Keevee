@@ -30,3 +30,12 @@ def ttl(key: str):
         if not past:
             return Ok(-2)
         return Ok(past.expires_at or -1)
+
+def pttl(key: str):
+    with store.atomic():
+        past = store.fetch_live(key)
+        if not past:
+            return Ok(-2)
+        if past.expires_at:
+            return Ok(past.expires_at * 1000)
+        return Ok(-1)

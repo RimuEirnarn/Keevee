@@ -1,3 +1,4 @@
+from datetime import datetime
 from threading import RLock
 from time import time
 from typing import overload
@@ -32,10 +33,10 @@ class KVStore:
     def fetch_live[T](self, key: str, default: T | None = None) -> Entry | T | None:
         current = time()
         data = self.fetch(key)
-        if isinstance(data, Entry) and data.expires_at is not None and current < data.expires_at:
+        if isinstance(data, Entry) and data.expires_at is not None and current > data.expires_at:
             del self[key]
             return data
-        if isinstance(data, Entry) and data.expires_at is None:
+        if isinstance(data, Entry):
             return data
         return default
     

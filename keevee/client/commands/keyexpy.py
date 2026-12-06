@@ -13,3 +13,6 @@ class KeyExpirityMixin(CommandMixin):
 
     def ttl(self, key: str) -> float:
         return self.execute("TTL", key)
+
+    def pttl(self, key: str) -> float:
+        return self.execute("PTTL", key)

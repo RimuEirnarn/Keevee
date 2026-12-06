@@ -18,3 +18,7 @@ def make_expireat(key: str, timed: float):
 @register("ttl")
 def make_ttl(key: str):
     return operations.ttl(key).unwrap()
+
+@register("pttl")
+def make_pttl(key: str):
+    return operations.pttl(key).unwrap()

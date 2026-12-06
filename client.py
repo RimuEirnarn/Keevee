@@ -66,12 +66,12 @@ def test_typed_values(db: Connection) -> None:
 
 
 def test_expiration(db: Connection) -> None:
-    db.set("data:5", "valid for 2 seconds")
-    db.expire("data:5", 1)
-    assert db.get("data:5")
-    sleep(1)
+    db.set("data:e5", "valid for 2 seconds")
+    db.expire("data:e5", 2)
+    assert db.get("data:e5")
+    sleep(2)
     with suppress(KeeveeError):
-        db.get("data:5")
+        db.get("data:e5")
 
 def test_expiration_stage2(db: Connection):
     db.set("data:5", "valid for 250ms")
@@ -91,10 +91,12 @@ def test_expiration_stage3(db: Connection):
         db.get("data:5")
 
 def test_ttl(db: Connection):
-    db.set('data:5', "valid for 3 hours")
-    db.expire("data:5", 3600 * 3)
-    timer = datetime.fromtimestamp(db.ttl("data:5"))
+    db.set('data:6', "valid for 3 hours")
+    db.expire("data:6", 3600 * 3)
+    timer = datetime.fromtimestamp(db.ttl("data:6"))
+    timerms = db.pttl("data:6")
     print(f"TTL: {timer.isoformat()}")
+    print(f"PTT: {timerms}")
 
 def test_ping(db: Connection) -> None:
     start = perf_counter()

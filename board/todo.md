@@ -41,7 +41,7 @@
 - [x] PEXPIRE `PEXPIRE key ms`. Set the key's expiration time in milliseconds.
 - [x] EXPIREAT `EXPIREAT key <ts>`. Set the key's expiration to an absolute timestamp.
 - [x] TTL `TTL key`. Return the key's remaining time to live in seconds.
-- [ ] PTTL `PTTL key`. Return the key's remaining time to live in milliseconds.
+- [x] PTTL `PTTL key`. Return the key's remaining time to live in milliseconds.
 - [ ] PERSIST `PERSIST key`. Remove the key's expiration time.
 - [x] Implement automatic expiration checks when accessing keys.
 - [x] Ensure expired keys are treated as nonexistent.
