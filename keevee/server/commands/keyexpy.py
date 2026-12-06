@@ -6,3 +6,7 @@ from keevee.server.utils import unwrap
 @register("expire")
 def make_expire(key: str, timed: float):
     return unwrap(operations.expire(key, float(timed)))
+
+@register("pexpire")
+def make_pexpire(key: str, timed: float):
+    return unwrap(operations.expirems(key, float(timed)))

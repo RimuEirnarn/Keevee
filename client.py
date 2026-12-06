@@ -71,6 +71,13 @@ def test_expiration(db: Connection) -> None:
     sleep(1)
     with suppress(KeeveeError):
         db.get("data:5")
+    
+    db.set("data:5", "valid for 250ms")
+    db.pexpire("data:5", 250)
+    assert db.get("data:5")
+    sleep(0.25)
+    with suppress(KeeveeError):
+        db.get('data:5')
 
 def test_ping(db: Connection) -> None:
     start = perf_counter()

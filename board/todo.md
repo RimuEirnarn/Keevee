@@ -37,8 +37,8 @@
 
 ### Expiration
 
-- [ ] EXPIRE `EXPIRE key seconds`. Set the key's expiration time in seconds.
-- [ ] PEXPIRE `PEXPIRE key ms`. Set the key's expiration time in milliseconds.
+- [x] EXPIRE `EXPIRE key seconds`. Set the key's expiration time in seconds.
+- [x] PEXPIRE `PEXPIRE key ms`. Set the key's expiration time in milliseconds.
 - [ ] EXPIREAT `EXPIREAT key <ts>`. Set the key's expiration to an absolute timestamp.
 - [ ] TTL `TTL key`. Return the key's remaining time to live in seconds.
 - [ ] PTTL `PTTL key`. Return the key's remaining time to live in milliseconds.
