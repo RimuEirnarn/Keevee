@@ -22,3 +22,7 @@ def make_ttl(key: str):
 @register("pttl")
 def make_pttl(key: str):
     return operations.pttl(key).unwrap()
+
+@register("persist")
+def make_persist(key: str):
+    return unwrap(operations.persist(key))

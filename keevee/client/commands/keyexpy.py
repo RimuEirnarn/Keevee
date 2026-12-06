@@ -16,3 +16,6 @@ class KeyExpirityMixin(CommandMixin):
 
     def pttl(self, key: str) -> float:
         return self.execute("PTTL", key)
+
+    def persist(self, key: str):
+        return self.execute("PERSIST", key)

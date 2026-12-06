@@ -39,3 +39,11 @@ def pttl(key: str):
         if past.expires_at:
             return Ok(past.expires_at * 1000)
         return Ok(-1)
+
+def persist(key: str):
+    with store.atomic():
+        past = store.fetch_live(key)
+        if not past:
+            return Error(ValueError("Not found"))
+        past.expires_at = None
+        return Ok("set")

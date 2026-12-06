@@ -97,6 +97,8 @@ def test_ttl(db: Connection):
     timerms = db.pttl("data:6")
     print(f"TTL: {timer.isoformat()}")
     print(f"PTT: {timerms}")
+    db.persist("data:6")
+    print(f"Persistent: ", db.ttl("data:6"))
 
 def test_ping(db: Connection) -> None:
     start = perf_counter()
