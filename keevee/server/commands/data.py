@@ -76,3 +76,7 @@ def make_decr(key: str):
 @register('incrby')
 def make_incrby(key: str, value: int):
     return unwrap(operations.incrby(key, value))
+
+@register('decrby')
+def make_decrby(key: str, value: int):
+    return unwrap(operations.decrby(key, value))

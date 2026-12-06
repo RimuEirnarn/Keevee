@@ -58,3 +58,6 @@ class DataMixin(CommandMixin):
 
     def incrby(self, key: str, value: int):
         self.execute("INCRBY", key, value)
+
+    def decrby(self, key: str, value: int):
+        self.execute("DECRBY", key, value)

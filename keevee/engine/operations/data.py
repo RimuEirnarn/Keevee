@@ -92,3 +92,6 @@ def decr(key: str):
 
 def incrby(key: str, value: int):
     return _incr(key, value)
+
+def decrby(key: str, value: int):
+    return _incr(key, -value)

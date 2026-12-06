@@ -11,7 +11,7 @@
 - [x] INCR `INCR key`. Increment an integer value by 1.
 - [x] DECR `DECR key`. Decrement an integer value by 1.
 - [x] INCRBY `INCRBY key amount`. Increment an integer value by the specified amount.
-- [ ] DECRBY `DECRBY key amount`. Decrement an integer value by the specified amount.
+- [x] DECRBY `DECRBY key amount`. Decrement an integer value by the specified amount.
 - [ ] STRLEN `STRLEN key`. Return the length of a string or blob.
 
 ### Typed Operations
