@@ -7,3 +7,6 @@ class KeyExpirityMixin(CommandMixin):
 
     def pexpire(self, key: str, time: float):
         self.execute("PEXPIRE", key, time)
+
+    def expireat(self, key: str, time: float):
+        self.execute("EXPIREAT", key, time)

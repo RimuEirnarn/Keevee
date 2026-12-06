@@ -10,3 +10,7 @@ def make_expire(key: str, timed: float):
 @register("pexpire")
 def make_pexpire(key: str, timed: float):
     return unwrap(operations.expirems(key, float(timed)))
+
+@register("expireat")
+def make_expireat(key: str, timed: float):
+    return unwrap(operations.expireat(key, float(timed)))

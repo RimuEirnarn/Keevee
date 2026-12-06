@@ -20,3 +20,6 @@ def expire(key: str, timed: float):
 def expirems(key: str, timed: float):
     expiration = time() + (timed / 1000)
     return _expire(key, expiration)
+
+def expireat(key: str, timed: float):
+    return _expire(key, timed)
