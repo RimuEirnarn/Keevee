@@ -1,0 +1,131 @@
+from argparse import ArgumentParser
+from shlex import split
+from typing import Any, Iterable
+
+try:
+    import readline  # noqa: F401 - enables command-line editing and history
+except ImportError:
+    pass
+
+from keevee.error import KeeveeError
+from keevee.client.connection import Connection
+
+
+__version__ = "0.0.1"
+
+REPL_COMMANDS = ("exit", "quit", "help", "clear", "history")
+
+
+def setup(host: str, port: int) -> Connection:
+    """Connect to a Keevee server and show its connection banner."""
+    db = Connection(host, port)
+    print(db.execute("SERVERINFO"))
+    return db
+
+
+def format_result(result: Any) -> str:
+    """Format protocol responses for a human-readable terminal."""
+    if result is None:
+        return "(nil)"
+    if isinstance(result, bytes):
+        return repr(result)
+    if isinstance(result, (list, tuple)):
+        if not result:
+            return "(empty list)"
+        return "\n".join(f"{index}) {format_result(item)}" for index, item in enumerate(result, 1))
+    return str(result)
+
+
+def print_help() -> None:
+    print("Keevee REPL commands:")
+    print("  help [command]  Show this help or basic command help")
+    print("  clear           Clear the terminal screen")
+    print("  history         Show command history")
+    print("  exit, quit      Close the REPL")
+    print("\nAny other input is sent directly to the Keevee server.")
+
+
+def clear_screen() -> None:
+    from os import system, name
+
+    system("cls" if name == "nt" else "clear")
+
+
+def main(host: str, port: int) -> None:
+    db: Connection | None = None
+    history: list[str] = []
+
+    try:
+        db = setup(host, port)
+        print(f"Connected to Keevee at {host}:{port}. Type 'help' for assistance.")
+
+        while True:
+            try:
+                inp = input(f"{host}:{port}> ").strip()
+            except EOFError:
+                print()
+                break
+            except KeyboardInterrupt:
+                print("^C")
+                continue
+
+            if not inp:
+                continue
+
+            history.append(inp)
+
+            try:
+                args = split(inp)
+            except ValueError as exc:
+                print(f"ERR: malformed input: {exc}")
+                continue
+
+            if not args:
+                continue
+
+            command = args[0].lower()
+
+            if command in ("exit", "quit"):
+                break
+            if command == "help":
+                print_help()
+                continue
+            if command == "clear":
+                clear_screen()
+                continue
+            if command == "history":
+                if not history:
+                    print("(no history)")
+                else:
+                    for index, entry in enumerate(history, 1):
+                        print(f"{index:4}) {entry}")
+                continue
+
+            try:
+                result = db.execute(*args)
+                print(format_result(result))
+            except KeeveeError as exc:
+                print(f"ERR: {exc}")
+            except (BrokenPipeError, ConnectionError, OSError) as exc:
+                print(f"ERR: connection failed: {exc}")
+                break
+    except (KeeveeError, ConnectionError, OSError) as exc:
+        print(f"ERR: cannot connect to {host}:{port}: {exc}")
+    except KeyboardInterrupt:
+        print("\nInterrupted")
+    finally:
+        if db is not None:
+            db.close()
+
+
+def parse_args(argv: Iterable[str] | None = None) -> Any:
+    parser = ArgumentParser("KeeveeREPL", description="REPL for Keevee")
+    parser.add_argument("-H", "--host", default="127.0.0.1", help="Keevee server hostname")
+    parser.add_argument("-p", "--port", default=6371, type=int, help="Keevee server port")
+    parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {__version__}")
+    return parser.parse_args(argv)
+
+
+if __name__ == "__main__":
+    arguments = parse_args()
+    main(arguments.host, arguments.port)
