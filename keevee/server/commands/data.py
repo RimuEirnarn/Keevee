@@ -68,3 +68,7 @@ def make_append(key: str, value: str | bytes):
 @register('incr')
 def make_incr(key: str):
     return unwrap(operations.incr(key))
+
+@register('decr')
+def make_decr(key: str):
+    return unwrap(operations.decr(key))

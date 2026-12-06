@@ -15,6 +15,8 @@ if db.setnx("data:3", "3") is False:
     print("Failed to set, as expected")
 print("rank", db.getset("rank", "T1"))
 print("data:4", db.getset("data:4", "999"))
+db.incr("level")
+db.decr('level')
 db.rename("data:4", "unused")
 db.append('rank', ".5")
 print(db.get("name"))

@@ -84,3 +84,6 @@ def append(key: str, value: str | bytes) -> Result[str, ValueError]:
 
 def incr(key: str):
     return _incr(key, 1)
+
+def decr(key: str):
+    return _incr(key, -1)
