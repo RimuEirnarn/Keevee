@@ -128,6 +128,10 @@ def main(host: str, port: int) -> None:
             except (BrokenPipeError, ConnectionError, OSError) as exc:
                 print(f"ERR: connection failed: {exc}")
                 break
+            
+            if command.lower() == "shutdown": # NOTE: I think adding this special command is enough
+                break
+
     except (KeeveeError, ConnectionError, OSError) as exc:
         print(f"ERR: cannot connect to {host}:{port}: {exc}")
     except KeyboardInterrupt:
