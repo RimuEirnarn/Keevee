@@ -66,10 +66,30 @@
 
 - [ ] SAVE `SAVE`. Persist all database data.
 - [ ] BGSAVE `BGSAVE`. Persist all database data in the background.
-- [ ] Define the database persistence format.
-- [ ] Implement database serialization and deserialization.
-- [ ] Implement database loading during server initialization.
-- [ ] Handle persistence failures and corrupted database files.
+- [ ] Implement custom binary snapshot format.
+  - [ ] Define file magic and format version.
+  - [ ] Define entry serialization (key, type, value, expires_at).
+  - [ ] Support all registered Keevee data types.
+  - [ ] Add corruption detection (checksums).
+  - [ ] Implement snapshot loading and saving.
+  - [ ] Discard expired entries during recovery.
+- [ ] Implement custom binary append-only journal (AOF).
+  - [ ] Define journal record framing (length, operation, checksum).
+  - [ ] Implement state-based mutation records (PUT, DELETE).
+  - [ ] Store resulting Entry state, including absolute expires_at.
+  - [ ] Implement journal replay and recovery.
+  - [ ] Detect and handle incomplete trailing records.
+- [ ] Implement PersistenceManager.
+  - [ ] Coordinate snapshot and journal operations.
+  - [ ] Implement startup recovery.
+  - [ ] Implement snapshot checkpointing.
+  - [ ] Implement safe journal truncation after checkpointing.
+  - [ ] Handle concurrent mutations during snapshot generation.
+- [ ] Implement persistence configuration.
+  - [ ] Support ephemeral, snapshot-only, journal-only, and hybrid modes.
+  - [ ] Configurable snapshot intervals.
+  - [ ] Configurable journal synchronization (always, everysec, no).
+  - [ ] Implement journal compaction.
 
 ### Lifecycle
 
