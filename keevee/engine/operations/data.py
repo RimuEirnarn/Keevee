@@ -103,7 +103,7 @@ def incrby(key: str, value: int):
 
 def decrby(key: str, value: str):
     if value[0] == '-':
-        value = value[1:1]
+        value = value[1:]
     else:
         value = "-"+value
     return _incr(key, int(value))
