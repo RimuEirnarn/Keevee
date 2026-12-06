@@ -120,3 +120,10 @@ def client_x(compartment: str):
     if compartment.lower() == "list":
         return client_list()
     return Status("error", 'ERR unknown command')
+
+@register('shutdown')
+def server_shutdown():
+    server = keevee.server.get_server()
+    with server.lock:
+        server.shutdown()
+        return Status('ok', "bye-bye~")
