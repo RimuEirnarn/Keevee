@@ -8,13 +8,17 @@ from keevee.utils import Error, Ok, Result
 def _incr(key: str, value: int):
     with store.atomic():
         if not isinstance(value, int):
-            return Error(ValueError("Value must be integer"))
+            kind, xval = kind_casting(value)
+            if kind != 'integer':
+                return Error(ValueError("Value must be integer"))
+        else:
+            xval = value
         past = store.fetch_live(key)
         if not past:
             return Error(ValueError("Not found"))
         if not past.kind == "integer":
             return Error(ValueError("Type mismatch"))
-        past.value += value
+        past.value += xval
         return Ok("OK")
 
 def setval(key: str, value: Any):
@@ -93,5 +97,18 @@ def decr(key: str):
 def incrby(key: str, value: int):
     return _incr(key, value)
 
-def decrby(key: str, value: int):
-    return _incr(key, -value)
+def decrby(key: str, value: str):
+    if value[0] == '-':
+        value = value[1:1]
+    else:
+        value = "-"+value
+    return _incr(key, int(value))
+
+def strlen(key: str):
+    with store.atomic():
+        past = store.fetch_live(key, None)
+        if not past:
+            return Error(ValueError("Not found"))
+        if past.kind not in ("string", "blob"):
+            return Error(ValueError(f"Type fails, got {past.kind}"))
+        return Ok(len(past.value))

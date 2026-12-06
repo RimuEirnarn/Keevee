@@ -61,3 +61,6 @@ class DataMixin(CommandMixin):
 
     def decrby(self, key: str, value: int):
         self.execute("DECRBY", key, value)
+
+    def strlen(self, key: str) -> int:
+        return self.execute("STRLEN", key)

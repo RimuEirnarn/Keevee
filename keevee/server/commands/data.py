@@ -80,3 +80,7 @@ def make_incrby(key: str, value: int):
 @register('decrby')
 def make_decrby(key: str, value: int):
     return unwrap(operations.decrby(key, value))
+
+@register('strlen')
+def make_strlen(key: str):
+    return unwrap(operations.strlen(key))
