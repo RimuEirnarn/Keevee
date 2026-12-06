@@ -60,7 +60,7 @@
 
 - [x] PING `PING`. Test server connectivity.
 - [x] TIME `TIME`. Return the server's current time.
-- [ ] INFO `INFO [section]`. Return server information based on the requested section.
+- [x] INFO `INFO [section]`. Return server information based on the requested section.
 
 ### Persistence
 
