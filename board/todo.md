@@ -51,10 +51,10 @@
 
 ### Connection Management
 
-- [ ] CLIENT ID `CLIENT ID`. Retrieve the current client's connection ID.
-- [ ] CLIENT LIST `CLIENT LIST`. Retrieve all active client connections.
-- [ ] Implement connection ID generation and tracking.
-- [ ] Implement client connection registration and cleanup.
+- [x] CLIENT ID `CLIENT ID`. Retrieve the current client's connection ID.
+- [x] CLIENT LIST `CLIENT LIST`. Retrieve all active client connections.
+- [x] Implement connection ID generation and tracking.
+- [x] Implement client connection registration and cleanup.
 
 ### Server Information
 
