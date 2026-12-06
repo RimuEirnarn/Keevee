@@ -8,10 +8,10 @@ class KeysMixin(CommandMixin):
         ret = self.execute("EXISTS", *keys)
         return ret == len(keys)
     
-    def keys(self) -> list[str]:
+    def keys(self) -> tuple[str]:
         data =  self.execute("KEYS")
         assert isinstance(data, list)
-        return data # type: ignore
+        return tuple(key.decode() for key in data)
 
     def typeof(self, name: str) -> str:
         data = self.execute("TYPEOF", name)
