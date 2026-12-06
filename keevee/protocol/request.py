@@ -5,7 +5,7 @@ from keevee.protocol.reader import ProtocolReader
 
 
 def read_request(reader: ProtocolReader):
-    tokens = reader.read_header()
+    base, tokens = reader.read_header()
     if not tokens:
         raise ProtocolError("Empty request")
     
@@ -20,4 +20,4 @@ def read_request(reader: ProtocolReader):
             request.append(reader.read_blob(length))
             continue
         request.append(token)
-    return request
+    return base, request

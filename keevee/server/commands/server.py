@@ -1,13 +1,18 @@
 from os import getpid
 from time import perf_counter, time
 from platform import python_version as python_v
+from typing import TYPE_CHECKING, Sequence
 
 from keevee.engine import operations
 from keevee.engine.basic import Entry
 from keevee.server.commands._registry import register
+from keevee.server.context import get_current_client
 from keevee.server.utils import Status
 import keevee.server
 from keevee.server.diagnostics import get_memory_usage
+
+if TYPE_CHECKING:
+    from keevee.server import KeeveeHandler
 
 def basic_server():
     with keevee.server.serverlock():
@@ -40,6 +45,13 @@ def server_stats():
         total_commands = server.stats.total_commands_processed
         return f'# Stats\ntotal_connections_received:{total_clients}\ntotal_commands_processed:{total_commands}'
 
+def client_to_entries(seq: "Sequence[KeeveeHandler]") -> list[Entry]:
+    x = []
+    now = time()
+    for client in seq:
+        y = f"id={client.client_id} addr={client.peer} age={int(now-client.context.connected_at)} idle={int(now-client.context.last_activity)}"
+        x.append(Entry('string', y))
+    return x
 
 @register("clear")
 def make_clear():
@@ -88,3 +100,21 @@ def server_xinfo(section: str = ""):
             return [Entry('string', segments)]
         case _:
             return Status('error', "section not found")
+
+def client_id():
+    client = get_current_client()
+    if not client:
+        return Status("error", "Invalid client, are you there?")
+    return client.id
+
+def client_list():
+    clients = tuple(keevee.server.get_clients().clients.values())
+    return client_to_entries(clients)
+
+@register('client')
+def client_x(compartment: str):
+    if compartment.lower() == "id":
+        return client_id()
+    if compartment.lower() == "list":
+        return client_list()
+    return Status("error", 'ERR unknown command')

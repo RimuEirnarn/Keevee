@@ -147,7 +147,7 @@ class ProtocolReader:
 
         raise ConnectionError("Unknown response type")
 
-    def read_header(self) -> list[str]:
+    def read_header(self) -> tuple[str, list[str]]:
         line = self.stream.readline()
 
         if not line:
@@ -156,7 +156,8 @@ class ProtocolReader:
         if not line.endswith(b"\r\n"):
             raise ProtocolError("Invalid header")
 
-        return split(line[:-2].decode("utf-8"))
+        xline = line[:-2].decode('utf-8')
+        return xline, split(xline)
 
     def read_blob(self, length: int) -> bytes:
         if length < 0 or length > MAX_SIZE:

@@ -23,3 +23,9 @@ class ServerMixin(CommandMixin):
 
     def info(self, section: str = ""):
         return self.execute("INFO", section)
+
+    def clientid(self):
+        return self.execute("CLIENT", "ID")
+    
+    def client_list(self):
+        return self.execute("CLIENT", "LIST")

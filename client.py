@@ -104,6 +104,8 @@ def test_ttl(db: Connection):
 def test_diagnostics(db: Connection):
     print(db.info())
     print(db.info("keyspace"))
+    print(db.clientid())
+    print(db.client_list())
 
 def test_ping(db: Connection) -> None:
     start = perf_counter()

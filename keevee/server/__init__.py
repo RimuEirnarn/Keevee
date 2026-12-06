@@ -1,3 +1,4 @@
+from contextvars import Token
 from os import getpid, urandom
 from binascii import b2a_hex
 import socketserver
@@ -11,12 +12,11 @@ from keevee.protocol.request import read_request
 from keevee.protocol.types import Frame
 from keevee.server.commands._registry import REGISTRY
 from keevee.server.utils import Status, ClientRegistry, ServerStats
+from keevee.server.context import ClientContext, set_current_client, reset_current_client, get_current_client
 
 
 LOGGER = logging.getLogger("keevee.server")
 _server: KeeveeServer | None = None
-_clients: dict[int, KeeveeHandler] = {}
-_serverlock = RLock()
 
 
 def configure_logging(level: int = logging.INFO) -> None:
@@ -46,6 +46,8 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
     request_number: int
     client_id: int
     since: float
+    context: ClientContext
+    token: Token[ClientContext | None]
 
     def setup(self) -> None:
         with serverlock():
@@ -55,6 +57,13 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
             self.request_number = 0
             self.since = time()
             self.client_id = hash(self.peer + b2a_hex(urandom(8)).decode())
+            self.context = ClientContext(
+                self.client_id,
+                self.client_address,
+                self.since,
+                self.since
+            )
+            self.token = set_current_client(self.context)
             server.clients.clients[self.client_id] = self
             server.stats.total_connections_received += 1
         LOGGER.info("connection_open peer=%s id=%s", self.peer, self.client_id)
@@ -67,17 +76,21 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
                 server.clients.clients.pop(self.client_id)
             except KeyError:
                 pass
-            super().finish()
+            finally:
+                reset_current_client(self.token)
+                super().finish()
 
     def handle(self):
         reader = ProtocolReader(self.rfile)
 
         while True:
             try:
-                args = read_request(reader)
+                base, args = read_request(reader)
                 self.request_number += 1
                 with serverlock():
                     get_server().stats.total_commands_processed += 1
+                    self.context.last_activity = time()
+                    self.context.last_command = base
                 LOGGER.info(
                     "request_received peer=%s request=%d args=%s",
                     self.peer,
