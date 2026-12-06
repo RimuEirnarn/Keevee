@@ -1,4 +1,5 @@
 from argparse import ArgumentParser
+from enum import IntEnum
 from shlex import split
 from typing import Any, Iterable
 
@@ -14,6 +15,11 @@ from keevee.client.connection import Connection
 __version__ = "0.0.1"
 
 REPL_COMMANDS = ("exit", "quit", "help", "clear", "history")
+
+class ReturnEnum(IntEnum):
+    EXIT = -1
+    CONTINUE = 0
+    PASS = 1
 
 
 def setup(host: str, port: int) -> Connection:
@@ -36,7 +42,10 @@ def format_result(result: Any) -> str:
     return str(result)
 
 
-def print_help() -> None:
+def print_help(*args: str) -> None:
+    if args:
+        print("Yeah so... it's TODO... sorry, tehe~ :3")
+        return
     print("Keevee REPL commands:")
     print("  help [command]  Show this help or basic command help")
     print("  clear           Clear the terminal screen")
@@ -49,6 +58,24 @@ def clear_screen() -> None:
     from os import system, name
 
     system("cls" if name == "nt" else "clear")
+
+def dispatch_repl_command(command: str, args: list[str], history: list[str]):
+    if command in ("exit", "quit"):
+        return ReturnEnum.EXIT
+    if command == "help":
+        print_help(*args)
+        return ReturnEnum.CONTINUE
+    if command == "clear":
+        clear_screen()
+        return ReturnEnum.CONTINUE
+    if command == "history":
+        if not history:
+            print("(no history)")
+        else:
+            for index, entry in enumerate(history, 1):
+                print(f"{index:4}) {entry}")
+        return ReturnEnum.CONTINUE
+    return ReturnEnum.PASS
 
 
 def main(host: str, port: int) -> None:
@@ -84,22 +111,14 @@ def main(host: str, port: int) -> None:
                 continue
 
             command = args[0].lower()
+            local_ret = ReturnEnum.PASS
+            if command in REPL_COMMANDS:
+                local_ret = dispatch_repl_command(command, args[1:], history)
 
-            if command in ("exit", "quit"):
+            if local_ret == ReturnEnum.CONTINUE:
+                continue
+            if local_ret == ReturnEnum.EXIT:
                 break
-            if command == "help":
-                print_help()
-                continue
-            if command == "clear":
-                clear_screen()
-                continue
-            if command == "history":
-                if not history:
-                    print("(no history)")
-                else:
-                    for index, entry in enumerate(history, 1):
-                        print(f"{index:4}) {entry}")
-                continue
 
             try:
                 result = db.execute(*args)
