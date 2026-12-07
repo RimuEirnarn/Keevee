@@ -29,5 +29,8 @@ Repository = "https://github.com/RimuEirnarn/Keevee.git"
 "Bug Tracker" = "https://github.com/RimuEirnarn/Keevee/issues"
 
 [project.scripts]
-server = "keevee.server:start_server_cli"
-repl = "keevee.repl:repl_cli"
+keevee-server = "keevee.server:start_server_cli"
+keevee-repl = "keevee.repl:repl_cli"
+
+[tool.hatch.version]
+path = "keevee/__init__.py"
