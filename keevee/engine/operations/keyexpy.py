@@ -29,7 +29,7 @@ def ttl(key: str):
         past = store.fetch_live(key)
         if not past:
             return Ok(-2)
-        timed = (time() - past.expires_at) if past.expires_at else -1
+        timed = (past.expires_at - time()) if past.expires_at else -1
         return Ok(timed)
 
 def pttl(key: str):
@@ -38,7 +38,7 @@ def pttl(key: str):
         if not past:
             return Ok(-2)
         if past.expires_at:
-            timed = time() - past.expires_at
+            timed = past.expires_at - time()
             return Ok(timed * 1000)
         return Ok(-1)
 
