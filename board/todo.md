@@ -24,6 +24,56 @@
 - [x] Implement validation for type declarations and value conversion.
 - [x] Define behavior for operations performed against incompatible value types.
 
+### Advanced Data Operations
+
+- [ ] Hash Implementations
+  - [ ] HSET
+  - [ ] HGET
+  - [ ] HMGET
+  - [ ] HGETALL
+  - [ ] HDEL
+  - [ ] HEXISTS
+  - [ ] HKEYS
+  - [ ] HVALS
+  - [ ] HLEN
+  - [ ] HINCR
+  - [ ] HDECR
+  - [ ] HINCRBY
+  - [ ] HDECR
+- [ ] List Implementations
+  - [ ] LPUSH `LPUSH key value ...`. Insert element at the beginning
+  - [ ] RPUSH `RPUSH key value ...`. Insert element at the end
+  - [ ] LPOP `LPOP key`. Return and remove the first element
+  - [ ] RPOP `RPOP key`. Return and remove the last element
+  - [ ] LRANGE `LRANGE key start stop` Retrieve range of elements
+  - [ ] LLEN
+  - [ ] LINDEX `LINDEX key index`
+  - [ ] LSET `LSET key index value`
+  - [ ] LREM `LREM key count value`
+  - [ ] LTRIM `LTRIM key start stop`
+- [ ] Set Implementation
+  - [ ] SADD
+  - [ ] SREM
+  - [ ] SMEMBERS
+  - [ ] SISMEMBER
+  - [ ] SLEN
+  - [ ] SPOP
+  - [ ] SRANDMEM
+  - [ ] SUNION
+  - [ ] SINTER
+  - [ ] SDIFF
+- [ ] Sorted Set Implementation
+  - [ ] ZADD
+  - [ ] ZREM
+  - [ ] ZSCORE
+  - [ ] ZRANK
+  - [ ] ZREVRANK
+  - [ ] ZRANGE
+  - [ ] ZREVRANGE
+  - [ ] ZLEN
+  - [ ] ZCOUNT
+  - [ ] ZINCRBY
+
 ## Key Operations
 
 ### Basic Key Operations
@@ -46,6 +96,12 @@
 - [x] Implement automatic expiration checks when accessing keys.
 - [x] Ensure expired keys are treated as nonexistent.
 - [x] Ensure expiration metadata is preserved or appropriately discarded during key operations. (???)
+
+## Transactions
+
+- [ ] START
+- [ ] EXEC
+  - [ ] Context-dependent transaction storage
 
 ## Server Operations
 
