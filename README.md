@@ -20,8 +20,8 @@ You can test it via running `client.py` or if you want to directly interact with
 
 ```
 set counter 0
-incr counter # increment the counter by 1
-get counter # return the current value of the counter
+incr counter
+get counter
 ```
 
 ## License
