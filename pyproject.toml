@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "keevee"
+requires-python = ">=3.14"
+authors = [
+  {name = "Rimu Aerisya (RimuEirnarn)", email = "rimuaerisya+github@proton.me"},
+]
+maintainers = [
+  {name = "Rimu Aerisya (RimuEirnarn)", email = "rimuaerisya+github@proton.me"}
+]
+description = "A yet another in-memory key-value database"
+readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICEN[CS]E.*"]
+keywords = ["database"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Programming Language :: Python"
+]
+dynamic = ["version"]
+
+[project.urls]
+Homepage = "https://github.com/RimuEirnarn/Keevee"
+Documentation = "https://github.com/RimuEirnarn/Keevee"
+Repository = "https://github.com/RimuEirnarn/Keevee.git"
+"Bug Tracker" = "https://github.com/RimuEirnarn/Keevee/issues"
+
+[project.scripts]
+server = "keevee.server:start_server_cli"
+repl = "keevee.repl:repl_cli"

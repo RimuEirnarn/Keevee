@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 def basic_server():
     with keevee.server.serverlock():
         server = keevee.server.get_server()
-        server_version = server.__version__
+        server_version = keevee.__version__
         python_version = python_v()
         uptime = int(time()) - int(server.stats.started_at)
         return f"""# Server\nkeevee_version:{server_version}\npython_version:{python_version}\nuptime:{uptime}"""

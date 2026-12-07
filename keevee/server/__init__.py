@@ -1,3 +1,4 @@
+from argparse import ArgumentParser
 from contextvars import Token
 from os import getpid, urandom
 from binascii import b2a_hex
@@ -5,7 +6,9 @@ import socketserver
 import logging
 from threading import RLock
 from time import time
+from typing import Any, Iterable
 
+import keevee
 from keevee.error import ProtocolError
 from keevee.protocol.reader import ProtocolReader, bind_bulk_response, bind_frame
 from keevee.protocol.request import read_request
@@ -14,7 +17,8 @@ from keevee.server.commands._registry import REGISTRY
 from keevee.server.utils import Status, ClientRegistry, ServerStats
 from keevee.server.context import ClientContext, set_current_client, reset_current_client, get_current_client
 
-
+DEFAULT_HOST = "127.0.0.1"
+DEFAULT_PORT = 6371
 LOGGER = logging.getLogger("keevee.server")
 _server: KeeveeServer | None = None
 
@@ -199,7 +203,6 @@ class KeeveeServer(socketserver.ThreadingTCPServer):
     daemon_threads = True
     request_queue_size = 128
     block_on_close = False
-    __version__ = "0.0.1"
     stats = ServerStats()
     clients = ClientRegistry()
     lock = RLock()
@@ -221,3 +224,14 @@ def start_server(host: str = "127.0.0.1", port: int = 6371, log_level: int = log
             server.shutdown()
             server.stats.started_at = -1
             _server = None
+
+def parse_args(argv: Iterable[str] | None = None) -> Any:
+    parser = ArgumentParser("Keevee Server", description="Keevee Server")
+    parser.add_argument("-H", "--host", default=DEFAULT_HOST, help="Keevee server hostname")
+    parser.add_argument("-p", "--port", default=DEFAULT_PORT, type=int, help="Keevee server port")
+    parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {keevee.__version__}")
+    return parser.parse_args(argv)
+
+def start_server_cli():
+    args = parse_args()
+    start_server(args.host, args.port)

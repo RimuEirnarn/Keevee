@@ -18,7 +18,7 @@ You can test it via running `client.py` or if you want to directly interact with
 
 #### REPL Example
 
-```
+```txt
 set counter 0
 incr counter
 get counter

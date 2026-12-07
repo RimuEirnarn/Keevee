@@ -1,12 +1,14 @@
+from argparse import ArgumentParser
 from enum import IntEnum
 from shlex import split
-from typing import Any
+from typing import Any, Iterable
 
 try:
     import readline  # noqa: F401 - enables command-line editing and history
 except ImportError:
     pass
 
+import keevee
 from keevee.error import KeeveeError
 from keevee.client.connection import Connection
 from keevee.repl.helpdesk import print_query
@@ -140,3 +142,13 @@ def repl(host: str, port: int) -> None:
         if db is not None:
             db.close()
 
+def parse_args(argv: Iterable[str] | None = None) -> Any:
+    parser = ArgumentParser("KeeveeREPL", description="REPL for Keevee")
+    parser.add_argument("-H", "--host", default="127.0.0.1", help="Keevee server hostname")
+    parser.add_argument("-p", "--port", default=6371, type=int, help="Keevee server port")
+    parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {keevee.__version__}")
+    return parser.parse_args(argv)
+
+def repl_cli():
+    args = parse_args()
+    repl(args.host, args.port)
