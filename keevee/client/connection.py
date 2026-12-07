@@ -7,11 +7,17 @@ from keevee.client.commands.server import ServerMixin
 from keevee.client.commands.keyexpy import KeyExpirityMixin
 
 class Connection(DataMixin, KeysMixin, ServerMixin, KeyExpirityMixin):
+    """Connection class to Keevee server.
+    
+    To initialize you can pass the host and port."""
+
     def __init__(self, host: str, port: int) -> None:
         self.connection = Client(host, port)
 
     def close(self):
+        """Close the client connection and release its associated resources."""
         self.connection.close()
 
     def execute(self, command: str, *args: Any):
+        """Execute the specified command with the supplied arguments and return the server response."""
         return self.connection.execute(command, *args)

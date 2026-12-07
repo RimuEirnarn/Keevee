@@ -205,6 +205,7 @@ class KeeveeServer(socketserver.ThreadingTCPServer):
     lock = RLock()
 
 def start_server(host: str = "127.0.0.1", port: int = 6371, log_level: int = logging.INFO):
+    """Start keevee server with default host and port (127.0.0.1:6371)."""
     import keevee.server.commands
     global _server
     configure_logging(log_level)
