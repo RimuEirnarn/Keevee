@@ -37,4 +37,16 @@ helpdesk = {
 }
 
 def query(key: str):
+    if key == "all":
+        return helpdesk.items()
     return helpdesk.get(key, "")
+
+def print_query(key: str):
+    x = query(key)
+    if not x:
+        print(f"Command {key!r} not found")
+        return
+    if isinstance(x, str):
+        print(f"{key}\t\t{x}")
+    for k, v in x:
+        print(f"{k}\t\t{v}")

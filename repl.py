@@ -10,7 +10,7 @@ except ImportError:
 
 from keevee.error import KeeveeError
 from keevee.client.connection import Connection
-from keevee.repl import query as query_help
+from keevee.repl import print_query
 
 __version__ = "0.0.1"
 
@@ -45,11 +45,7 @@ def format_result(result: Any) -> str:
 def print_help(*args: str) -> None:
     if args:
         cmd = " ".join(args)
-        helpline = query_help(cmd)
-        if not helpline:
-            print(f"Command {cmd!r} not found")
-            return
-        print(f"{cmd} — {helpline}")
+        print_query(cmd)
         return
     print("Keevee REPL commands:")
     print("  help [command]  Show this help or basic command help")
