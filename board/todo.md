@@ -39,7 +39,7 @@
   - [ ] HINCR
   - [ ] HDECR
   - [ ] HINCRBY
-  - [ ] HDECR
+  - [ ] HDECRBY
 - [ ] List Implementations
   - [ ] LPUSH `LPUSH key value ...`. Insert element at the beginning
   - [ ] RPUSH `RPUSH key value ...`. Insert element at the end
