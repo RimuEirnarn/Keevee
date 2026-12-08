@@ -29,7 +29,10 @@ def clients_info():
         return f"# Clients\nconnected_clients:{len(clients.clients)}"
 
 def server_memory():
-    ramusage = get_memory_usage()["peak_rss"]
+    try:
+        ramusage = get_memory_usage()["peak_rss"]
+    except NotImplementedError:
+        ramusage = 0
     keys = len(operations.keys().unwrap())
     return f"# Memory\nused_memory:{ramusage}\ntotal_keys:{keys}"
 
