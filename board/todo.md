@@ -247,7 +247,7 @@
 
 - [x] Finalize the KVStore storage interface.
 - [x] Keep direct internal storage access encapsulated.
-- [ ] Implement thread-safe storage access.
+- [x] Implement thread-safe storage access.
 - [x] Use appropriate locking for compound operations.
 - [x] Ensure atomicity of read-modify-write operations.
 - [x] Ensure MSET and other multi-key operations have consistent atomicity guarantees.
