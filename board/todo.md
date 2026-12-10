@@ -27,19 +27,16 @@
 ### Advanced Data Operations
 
 - [ ] Hash Implementations
-  - [ ] HSET
-  - [ ] HGET
-  - [ ] HMGET
-  - [ ] HGETALL
-  - [ ] HDEL
-  - [ ] HEXISTS
-  - [ ] HKEYS
-  - [ ] HVALS
-  - [ ] HLEN
-  - [ ] HINCR
-  - [ ] HDECR
-  - [ ] HINCRBY
-  - [ ] HDECR
+  - [x] HSET `HSET key field value`
+  - [ ] HGET `HGET key field`
+  - [ ] HMGET `HMGET key field ...`
+  - [ ] HGETALL `HGETALL key`
+  - [ ] HDEL `HDEL key`
+  - [ ] HEXISTS `HEXISTS key field`
+  - [ ] HKEYS `HKEYS key`
+  - [ ] HVALS `HVALS key`
+  - [ ] HLEN `HLEN key`
+  - [ ] HINCRBY `HINCRBY key field value`
 - [ ] List Implementations
   - [ ] LPUSH `LPUSH key value ...`. Insert element at the beginning
   - [ ] RPUSH `RPUSH key value ...`. Insert element at the end
