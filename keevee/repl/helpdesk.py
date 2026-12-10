@@ -33,7 +33,8 @@ helpdesk = {
   "size": "Return the total number of key-value pairs currently stored in the database. Exclude expired keys from the reported count.",
   "strlen": "Return the length of the string value associated with the specified key. Return zero when the key does not exist.",
   "ttl": "Return the remaining time-to-live (TTL) of the specified key in seconds. Return the appropriate status value when the key does not exist or has no expiration.",
-  "typeof": "Return the data type associated with the specified key. Return a null response when the key does not exist."
+  "typeof": "Return the data type associated with the specified key. Return a null response when the key does not exist.",
+  "hset": "Assign the specific field of the key only when the specified key does not already exists.",
 }
 
 def query(key: str):
