@@ -15,7 +15,7 @@ from keevee.repl.helpdesk import print_query
 
 __version__ = "0.0.1"
 
-REPL_COMMANDS = ("exit", "quit", "help", "clear", "history")
+REPL_COMMANDS = ("exit", "quit", "help", "clear", "history", "reconnect")
 
 class ReturnEnum(IntEnum):
     EXIT = -1
@@ -28,6 +28,21 @@ def setup(host: str, port: int) -> Connection:
     db = Connection(host, port)
     print(db.execute("SERVERINFO"))
     return db
+
+
+def reconnect(host: str, port: int, db: Connection | None = None) -> Connection:
+    """Reconnect to a Keevee server, optionally closing an existing connection."""
+    if db is not None:
+        try:
+            db.close()
+        except (ConnectionError, OSError):
+            pass
+    return setup(host, port)
+
+
+def reconnect_connection(db: Connection | None, host: str, port: int) -> Connection:
+    """Close a dead or existing connection and try to connect again."""
+    return reconnect(host, port, db)
 
 
 def format_result(result: Any) -> str:
@@ -52,6 +67,7 @@ def print_help(*args: str) -> None:
     print("  help [command]  Show this help or basic command help")
     print("  clear           Clear the terminal screen")
     print("  history         Show command history")
+    print("  reconnect       Reconnect to the Keevee server")
     print("  exit, quit      Close the REPL")
     print("\nAny other input is sent directly to the Keevee server.")
 
@@ -69,6 +85,8 @@ def dispatch_repl_command(command: str, args: list[str], history: list[str]):
         return ReturnEnum.CONTINUE
     if command == "clear":
         clear_screen()
+        return ReturnEnum.CONTINUE
+    if command == "reconnect":
         return ReturnEnum.CONTINUE
     if command == "history":
         if not history:
@@ -113,6 +131,15 @@ def repl(host: str, port: int) -> None:
                 continue
 
             command = args[0].lower()
+            if command == "reconnect":
+                try:
+                    db = reconnect_connection(db, host, port)
+                    print(f"Reconnected to Keevee at {host}:{port}.")
+                except (KeeveeError, ConnectionError, OSError) as exc:
+                    db = None
+                    print(f"ERR: cannot reconnect to {host}:{port}: {exc}")
+                continue
+
             local_ret = ReturnEnum.PASS
             if command in REPL_COMMANDS:
                 local_ret = dispatch_repl_command(command, args[1:], history)
@@ -123,13 +150,15 @@ def repl(host: str, port: int) -> None:
                 break
 
             try:
+                if db is None:
+                    raise ConnectionError("not connected; use RECONNECT")
                 result = db.execute(*args)
                 print(format_result(result))
             except KeeveeError as exc:
                 print(f"ERR: {exc}")
             except (BrokenPipeError, ConnectionError, OSError) as exc:
+                db = None
                 print(f"ERR: connection failed: {exc}")
-                break
             
             if command.lower() == "shutdown": # NOTE: I think adding this special command is enough
                 break

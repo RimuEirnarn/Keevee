@@ -2,10 +2,14 @@ from argparse import ArgumentParser
 from contextvars import Token
 from os import getpid, urandom
 from binascii import b2a_hex
+import os
 import socketserver
 import logging
-from threading import RLock
-from time import time
+import sys
+from subprocess import Popen
+from pathlib import Path
+from threading import RLock, Thread
+from time import time, sleep
 from typing import Any, Iterable
 
 import keevee
@@ -207,16 +211,34 @@ class KeeveeServer(socketserver.ThreadingTCPServer):
     clients = ClientRegistry()
     lock = RLock()
 
-def start_server(host: str = "127.0.0.1", port: int = 6371, log_level: int = logging.INFO):
+    def __init__(self, server_address, RequestHandlerClass, dev: bool = False):
+        self.dev = dev
+        super().__init__(server_address, RequestHandlerClass)
+
+
+def start_server(
+    host: str = "127.0.0.1",
+    port: int = 6371,
+    log_level: int = logging.INFO,
+    dev: bool = False,
+):
     """Start keevee server with default host and port (127.0.0.1:6371)."""
     import keevee.server.commands
     global _server
     configure_logging(log_level)
-    LOGGER.info("server_start pid=%s host=%s port=%d", getpid(), host, port)
+    LOGGER.info("server_start pid=%s host=%s port=%d dev=%s", getpid(), host, port, dev)
     LOGGER.info("registered_commands=%s total=%s", sorted(REGISTRY), len(REGISTRY))
-    with KeeveeServer((host, port), KeeveeHandler) as server:
+    with KeeveeServer((host, port), KeeveeHandler, dev=dev) as server:
         _server = server
         server.stats.started_at = time()
+        if dev:
+            source_watcher = Thread(
+                target=watch_for_source_changes,
+                name="keevee-source-watcher",
+                daemon=True,
+            )
+            source_watcher.start()
+            LOGGER.info("development_auto_reload_enabled")
         try:
             server.serve_forever()
         except KeyboardInterrupt:
@@ -229,9 +251,45 @@ def parse_args(argv: Iterable[str] | None = None) -> Any:
     parser = ArgumentParser("Keevee Server", description="Keevee Server")
     parser.add_argument("-H", "--host", default=DEFAULT_HOST, help="Keevee server hostname")
     parser.add_argument("-p", "--port", default=DEFAULT_PORT, type=int, help="Keevee server port")
+    parser.add_argument("-d", "--dev", action="store_true", help="watch source files and restart when they change")
     parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {keevee.__version__}")
     return parser.parse_args(argv)
 
 def start_server_cli():
     args = parse_args()
-    start_server(args.host, args.port)
+    start_server(args.host, args.port, dev=args.dev)
+
+def source_fingerprint(root: Path | None = None) -> tuple[tuple[str, int, int], ...]:
+    """Return a stable snapshot of Python source files below *root*."""
+    if root is None:
+        root = Path(keevee.__file__).resolve().parent
+
+    result: list[tuple[str, int, int]] = []
+    try:
+        files = root.rglob("*.py")
+        for path in files:
+            try:
+                stat = path.stat()
+                result.append((str(path.resolve()), stat.st_mtime_ns, stat.st_size))
+            except OSError:
+                continue
+    except OSError:
+        return ()
+    return tuple(sorted(result))
+
+
+def restart_for_source_change() -> None:
+    """Restart the current server process and preserve its original arguments."""
+    LOGGER.info("source_changed restarting server exe=%s, argv=%s", sys.executable, repr([sys.executable, *sys.argv]))
+    # os.execv(sys.executable, [sys.executable, *sys.argv])
+    Popen([sys.executable, *sys.argv], executable=sys.executable, close_fds=True)
+    os._exit(0)
+
+def watch_for_source_changes(root: Path | None = None, poll_interval: float = 1.0) -> None:
+    """Watch Python source files and restart the process when they change."""
+    snapshot = source_fingerprint(root)
+    while True:
+        sleep(poll_interval)
+        current = source_fingerprint(root)
+        if current != snapshot:
+            restart_for_source_change()
