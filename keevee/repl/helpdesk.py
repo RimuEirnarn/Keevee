@@ -49,5 +49,6 @@ def print_query(key: str):
         return
     if isinstance(x, str):
         print(f"{key}\t\t{x}")
+        return
     for k, v in x:
         print(f"{k}\t\t{v}")

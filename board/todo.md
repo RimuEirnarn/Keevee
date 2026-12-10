@@ -27,7 +27,7 @@
 ### Advanced Data Operations
 
 - [ ] Hash Implementations
-  - [x] HSET `HSET key field value`
+  - [x] HSET `HSET key field value`. Hash SET
   - [x] HGET `HGET key field`
   - [x] HMGET `HMGET key field ...`
   - [x] HGETALL `HGETALL key`
@@ -36,7 +36,7 @@
   - [ ] HKEYS `HKEYS key`
   - [ ] HVALS `HVALS key`
   - [ ] HLEN `HLEN key`
-  - [ ] HINCRBY `HINCRBY key field value`
+  - [ ] HINCRBY `HINCRBY key field value`BY
 - [ ] List Implementations
   - [ ] LPUSH `LPUSH key value ...`. Insert element at the beginning
   - [ ] RPUSH `RPUSH key value ...`. Insert element at the end
@@ -55,7 +55,7 @@
   - [ ] SISMEMBER
   - [ ] SLEN
   - [ ] SPOP
-  - [ ] SRANDMEM
+  - [ ] SRANDMEM.
   - [ ] SUNION
   - [ ] SINTER
   - [ ] SDIFF
@@ -96,9 +96,61 @@
 
 ## Transactions
 
+### Transaction Lifecycle
+
 - [ ] START
+  - [ ] Initialize a transaction for the current connection.
+  - [ ] Enter transaction mode.
+  - [ ] Reject nested transactions.
+  - [ ] Ensure transaction state is isolated between connections.
+
 - [ ] EXEC
-  - [ ] Context-dependent transaction storage
+  - [ ] Execute all queued commands sequentially.
+  - [ ] Return individual command results.
+  - [ ] Clear the transaction queue after execution.
+  - [ ] Exit transaction mode after execution.
+  - [ ] Handle empty transactions.
+  - [ ] Handle command execution failures.
+
+- [ ] DISCARD
+  - [ ] Discard all queued commands.
+  - [ ] Clear the transaction queue.
+  - [ ] Exit transaction mode.
+
+### Transaction Storage
+
+- [ ] Context-dependent transaction storage.
+  - [ ] Associate transaction state with its owning connection.
+  - [ ] Maintain an independent command queue per connection.
+  - [ ] Prevent commands from leaking between transaction contexts.
+  - [ ] Release transaction resources when the connection closes.
+
+### Command Queuing
+
+- [ ] Queue commands instead of executing them immediately.
+- [ ] Validate command syntax and argument structure before queuing.
+- [ ] Preserve command order.
+- [ ] Define behavior for unsupported commands inside transactions.
+- [ ] Define behavior for commands that modify transaction state.
+
+### Execution Semantics
+
+- [ ] Define transaction execution guarantees.
+- [ ] Define behavior when an individual command fails.
+- [ ] Define whether execution continues after a command failure.
+- [ ] Ensure commands execute against the same KVStore.
+- [ ] Define transaction behavior when keys expire during execution.
+
+### Testing
+
+- [ ] Test transaction lifecycle.
+- [ ] Test multiple independent connections.
+- [ ] Test command ordering.
+- [ ] Test DISCARD behavior.
+- [ ] Test empty transactions.
+- [ ] Test invalid commands inside transactions.
+- [ ] Test connection termination during a transaction.
+- [ ] Test concurrent transactions.
 
 ## Server Operations
 
@@ -192,7 +244,7 @@
 
 - [x] Finalize the KVStore storage interface.
 - [x] Keep direct internal storage access encapsulated.
-- [ ] Implement thread-safe storage access.
+- [x] Implement thread-safe storage access.
 - [x] Use appropriate locking for compound operations.
 - [x] Ensure atomicity of read-modify-write operations.
 - [x] Ensure MSET and other multi-key operations have consistent atomicity guarantees.
