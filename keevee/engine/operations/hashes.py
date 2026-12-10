@@ -8,6 +8,9 @@ from keevee.utils import Error, Ok, Result
 
 type Hash = dict[str, Entry]
 
+def retrieve_hash(key: str):
+    return store.fetch_live(key, NotFound)
+
 def hset(key: str, field: str, value: Any) -> Result[str, ValueError]:
     with store.atomic():
         past = store.fetch_live(key)
@@ -30,3 +33,27 @@ def hget(key: str, field: str):
         if field not in past.value:
             return Error(ValueError("Field not found"))
         return Ok(past.value[field])
+
+def hmget(key: str, *fields: str):
+    with store.atomic():
+        past = store.fetch_live(key)
+        if not past:
+            return Error(ValueError("Not found"))
+        if not past.kind == "hash":
+            return Error(TypeError("Invalid type"))
+        x = []
+        for key in fields:
+            if key not in past.value:
+                x.append(NotFound)
+                continue
+            x.append(past.value[key])
+        return Ok(x)
+
+def hgetall(key: str):
+    with store.atomic():
+        past = store.fetch_live(key)
+        if not past:
+            return Error(ValueError("Not found"))
+        if not past.kind == "hash":
+            return Error(TypeError("Invalid type"))
+        return Ok(tuple(past.value.values()))

@@ -15,3 +15,17 @@ def hget(key: str, field: str):
     if xdata.is_error():
         return Status("error", str(xdata.unwrap_error()))
     return unwrap_entry(xdata.unwrap())
+
+@register("hmget")
+def hmget(key: str, *fields: str):
+    xdata = operations.hmget(key, *fields)
+    if xdata.is_error():
+        return Status("error", str(xdata.unwrap_error()))
+    return xdata.unwrap()
+
+@register("hgetall")
+def hgetall(key: str):
+    xdata = operations.hgetall(key)
+    if xdata.is_error():
+        return Status('error', str(xdata.unwrap_error()))
+    return xdata.unwrap()

@@ -15,5 +15,13 @@ class HashesMixin(CommandMixin):
         self.execute("HSET", key, field, cast(value))
 
     def hget(self, key: str, field: str):
-        """Get a value of a field of a key"""
+        """Get a value of a field of a hash key"""
         return self.execute("HGET", key, field)
+    
+    def hmget(self, key: str, *fields: str):
+        """Get values of fields of a hash key"""
+        return self.execute("HMGET", key, *fields)
+    
+    def hgetall(self, key: str):
+        """Return all values of a hash key"""
+        return self.execute("HGETALL", key)

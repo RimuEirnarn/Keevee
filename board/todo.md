@@ -29,8 +29,8 @@
 - [ ] Hash Implementations
   - [x] HSET `HSET key field value`
   - [x] HGET `HGET key field`
-  - [ ] HMGET `HMGET key field ...`
-  - [ ] HGETALL `HGETALL key`
+  - [x] HMGET `HMGET key field ...`
+  - [x] HGETALL `HGETALL key`
   - [ ] HDEL `HDEL key`
   - [ ] HEXISTS `HEXISTS key field`
   - [ ] HKEYS `HKEYS key`
