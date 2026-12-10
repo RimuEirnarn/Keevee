@@ -38,6 +38,11 @@
 
 ### Basic Data Operations
 
+- [x] SET `SET key value`. Set value.
+- [x] GET `GET key`. Return a value.
+- [x] KEYS `KEYS`. Return all keys.
+- [x] EXISTS `EXISTS key`. Return whether a key exists or not.
+- [x] DELETE `DELETE key`. Remove a key.
 - [x] MSET `MSET key value ...`. Set multiple values.
 - [x] SETNX `SETNX key value`. Set a value only if the key doesn't exist.
 - [x] GETSET `GETSET key value`. Replace a value and return the previous value.
