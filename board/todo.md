@@ -1,5 +1,39 @@
 # TODO
 
+## Table of Contents
+
+- [TODO](#todo)
+  - [Table of Contents](#table-of-contents)
+  - [Data Operations](#data-operations)
+    - [Basic Data Operations](#basic-data-operations)
+    - [Typed Operations](#typed-operations)
+    - [Advanced Data Operations](#advanced-data-operations)
+  - [Key Operations](#key-operations)
+    - [Basic Key Operations](#basic-key-operations)
+    - [Expiration](#expiration)
+  - [Transactions](#transactions)
+    - [Transaction Lifecycle](#transaction-lifecycle)
+    - [Transaction Storage](#transaction-storage)
+    - [Command Queuing](#command-queuing)
+    - [Execution Semantics](#execution-semantics)
+    - [Testing](#testing)
+  - [Server Operations](#server-operations)
+    - [Connection Management](#connection-management)
+    - [Server Information](#server-information)
+    - [Persistence](#persistence)
+    - [Lifecycle](#lifecycle)
+  - [Protocol \& Serialization](#protocol--serialization)
+    - [Request Parsing](#request-parsing)
+    - [Response Serialization](#response-serialization)
+    - [Protocol Edge Cases](#protocol-edge-cases)
+  - [Engine \& Storage](#engine--storage)
+    - [KVStore](#kvstore)
+    - [Engine Operations](#engine-operations)
+  - [Server Infrastructure](#server-infrastructure)
+  - [Testing \& Documentation](#testing--documentation)
+    - [Common Testing](#common-testing)
+    - [Documentation](#documentation)
+
 ## Data Operations
 
 ### Basic Data Operations
