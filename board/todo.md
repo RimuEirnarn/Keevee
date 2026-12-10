@@ -70,7 +70,7 @@
   - [x] HGET `HGET key field`
   - [x] HMGET `HMGET key field ...`
   - [x] HGETALL `HGETALL key`
-  - [ ] HDEL `HDEL key`
+  - [x] HDEL `HDEL key`
   - [ ] HEXISTS `HEXISTS key field`
   - [ ] HKEYS `HKEYS key`
   - [ ] HVALS `HVALS key`

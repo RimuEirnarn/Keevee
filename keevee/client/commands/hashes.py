@@ -25,3 +25,7 @@ class HashesMixin(CommandMixin):
     def hgetall(self, key: str):
         """Return all values of a hash key"""
         return self.execute("HGETALL", key)
+
+    def hdel(self, key: str, field: str) -> bool:
+        """Remove a field from a hash key"""
+        return self.execute("HDEL", key, field) == "ok"

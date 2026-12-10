@@ -29,3 +29,7 @@ def hgetall(key: str):
     if xdata.is_error():
         return Status('error', str(xdata.unwrap_error()))
     return xdata.unwrap()
+
+@register('hdel')
+def hdel(key: str, field: str):
+    return unwrap(operations.hdel(key, field))
