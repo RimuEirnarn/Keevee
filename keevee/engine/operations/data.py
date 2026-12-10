@@ -1,6 +1,6 @@
 from typing import Any
 
-from keevee.engine.basic import Entry, kind_casting
+from keevee.engine.basic import DEFAULT_KIND, Entry, kind_casting
 from keevee.engine.store import store
 from keevee.protocol.types import NotFound
 from keevee.utils import Error, Ok, Result
@@ -47,16 +47,24 @@ def mset(*pairs: Any):
             store.put(key, Entry(*kind_casting(value)))
     return Ok("Set")
 
-def get(key: str) -> Result[Entry, ValueError]:
+def get(key: str) -> Result[Entry, ValueError | TypeError]:
     with store.atomic():
         data = store.fetch_live(key)
         if not data:
             return Error(ValueError("Not found"))
+        if data.kind not in DEFAULT_KIND:
+            return Error(TypeError("Invalid type is fetched"))
         return Ok(data)
 
 def mget(*keys: str):
+    x = []
     with store.atomic():
-        x = [store.fetch_live(key, NotFound) for key in keys]
+        for key in keys:
+            data = store.fetch_live(key)
+            if data is None or data.kind not in DEFAULT_KIND:
+                x.append(NotFound)
+                continue
+            x.append(data)
         return Ok(x)
 
 def mgettype(*keys: str):
@@ -71,9 +79,14 @@ def setnx(key: str, value: Any):
         store.put(key, Entry(*kind_casting(value)))
         return Ok("set")
 
-def getset(key: Any, value: Any) -> Ok[Entry | None]:
+def getset(key: Any, value: Any) -> Result[Entry | None, TypeError]:
     with store.atomic():
         past = store.fetch_live(key, None)
+        if not past:
+            store.put(key, Entry(*kind_casting(value)))
+            return Ok(None)
+        if past.kind not in DEFAULT_KIND:
+            return Error(TypeError("Invalid type is fetched"))
         store.put(key, Entry(*kind_casting(value)))
         return Ok(past)
 
