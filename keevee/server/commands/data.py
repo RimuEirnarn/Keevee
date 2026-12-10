@@ -2,6 +2,7 @@ from typing import Any
 
 from keevee.engine import operations
 from keevee.server.commands._registry import register
+from keevee.server.commands.common import unwrap_entry
 from keevee.server.utils import Status, unwrap
 
 @register("set")
@@ -15,14 +16,8 @@ def make_get(name: str):
     if data.is_error():
         return Status('error', str(data.unwrap_error()))
     xdata = data.unwrap()
-    if xdata.kind == "integer":
-        return xdata.value
-    if xdata.kind == "float":
-        return xdata.value
-    if xdata.kind == 'blob':
-        assert isinstance(xdata.value, bytes)
-        return [xdata]
-    return [xdata]
+    return unwrap_entry(xdata)
+
 
 @register("settyped")
 def make_settyped(name: str, typeof: str, value: Any):

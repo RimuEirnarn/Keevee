@@ -19,3 +19,14 @@ def hset(key: str, field: str, value: Any) -> Result[str, ValueError]:
         val: Hash = past.value
         val[field] = Entry(*kind_casting(value))
         return Ok("set")
+
+def hget(key: str, field: str):
+    with store.atomic():
+        past = store.fetch_live(key)
+        if not past:
+            return Error(ValueError("Not found"))
+        if not past.kind == "hash":
+            return Error(TypeError("Invalid type"))
+        if field not in past.value:
+            return Error(ValueError("Field not found"))
+        return Ok(past.value[field])
