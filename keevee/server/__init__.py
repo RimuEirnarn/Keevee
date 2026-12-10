@@ -253,11 +253,12 @@ def parse_args(argv: Iterable[str] | None = None) -> Any:
     parser.add_argument("-p", "--port", default=DEFAULT_PORT, type=int, help="Keevee server port")
     parser.add_argument("-d", "--dev", action="store_true", help="watch source files and restart when they change")
     parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {keevee.__version__}")
+    parser.add_argument("-l", '--log', type=int, choices=(logging.DEBUG, logging.INFO, logging.WARNING, logging.ERROR, logging.CRITICAL), default=logging.INFO)
     return parser.parse_args(argv)
 
 def start_server_cli():
     args = parse_args()
-    start_server(args.host, args.port, dev=args.dev)
+    start_server(args.host, args.port, dev=args.dev, log_level=args.log)
 
 def source_fingerprint(root: Path | None = None) -> tuple[tuple[str, int, int], ...]:
     """Return a stable snapshot of Python source files below *root*."""
