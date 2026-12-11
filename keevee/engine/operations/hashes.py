@@ -32,7 +32,7 @@ def hset(key: str, field: str, value: Any) -> Result[str, ValueError]:
     else:
         return Error(ValueError("Cannot overwrite existing key, unset first"))
 
-    val[field] = Entry(*kind_casting(value))
+    data[field] = Entry(*kind_casting(value))
     return Ok("set")
 
 @atomic
