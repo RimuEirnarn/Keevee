@@ -33,3 +33,7 @@ class HashesMixin(CommandMixin):
     def hexists(self, key: str, field: str) -> bool:
         """Check whether a field from a hash key exists"""
         return self.execute("HEXISTS", key, field) == "exists"
+    
+    def hkeys(self, key: str):
+        """Return keys of a hash"""
+        return tuple(a.decode() for a in self.execute("HKEYS", key))
