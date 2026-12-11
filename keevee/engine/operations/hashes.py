@@ -79,3 +79,12 @@ def hexists(key: str, field: str):
     if not past.kind == "hash":
         return Error(TypeError("Invalid type"))
     return Ok("exists" if field in past.value else "not found")
+
+@atomic
+def hkeys(key: str):
+    past = store.fetch_live(key)
+    if not past:
+        return Error(ValueError("Not found"))
+    if not past.kind == "hash":
+        return Error(TypeError("Invalid type"))
+    return Ok(tuple(past.value.keys()))

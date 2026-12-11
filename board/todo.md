@@ -72,7 +72,7 @@
   - [x] HGETALL `HGETALL key`
   - [x] HDEL `HDEL key`
   - [x] HEXISTS `HEXISTS key field`
-  - [ ] HKEYS `HKEYS key`
+  - [x] HKEYS `HKEYS key`
   - [ ] HVALS `HVALS key`
   - [ ] HLEN `HLEN key`
   - [ ] HINCRBY `HINCRBY key field value by`

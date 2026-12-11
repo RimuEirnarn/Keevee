@@ -4,6 +4,7 @@ from keevee.engine import operations
 from keevee.server.commands._registry import register
 from keevee.server.commands.common import unwrap_entry
 from keevee.server.utils import Status, unwrap
+from keevee.protocol.types import Frame
 
 @register("hset")
 def hset(key: str, field: str, value: Any):
@@ -37,3 +38,11 @@ def hdel(key: str, field: str):
 @register('hexists')
 def hexists(key: str, field: str):
     return unwrap(operations.hexists(key, field))
+
+@register('hkeys')
+def hkeys(key: str):
+    data = operations.hkeys(key)
+    if data.is_error():
+        return Status("error", str(data.unwrap_error()))
+    return Frame(data.unwrap())
+
