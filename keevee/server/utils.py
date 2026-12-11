@@ -27,5 +27,5 @@ def unwrap(res: Result[Any, Any]):
         return Status('ok', str(res.unwrap()))
     return Status("error", str(res.unwrap_error()))
 
-
-type Response = Status | int | float | str | list[str] | list[bytes] | tuple[str, ...] | tuple[bytes, ...] | Entry | list[Entry] | list[Entry | object] | None
+type Map = dict[str, Entry]
+type Response = Status | int | float | str | list[str] | list[bytes] | tuple[str, ...] | tuple[bytes, ...] | Entry | list[Entry] | list[Entry | object] | Map | None

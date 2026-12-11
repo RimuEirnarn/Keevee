@@ -14,7 +14,7 @@ identifier  = letter, { letter | digit | "_" } ;
 A response starts with a one-character prefix. A response ends with a newline.
 
 ```txt
-response = simple_string | error | integer | float | frame | bulk | null ;
+response = simple_string | error | integer | float | frame | map | bulk | null ;
 newline  = "\r\n" ;
 ```
 
@@ -68,6 +68,36 @@ byte_string   = octet, { octet } ;
 
 The `length` value defines the number of frame items.
 Each `item_length` value defines the number of bytes in the related frame item.
+
+### Map (`%` prefix)
+
+Use a map to return an ordered set of named values.
+
+```txt
+map             = "%", descriptor_list, newline, { map_entry } ;
+descriptor_list = map_descriptor, { ",", map_descriptor } ;
+map_descriptor  = kind, ":", key_length, ":", value_length ;
+kind            = "blob" | "string" | "integer" | "float" | "none" ;
+key_length      = digit, { digit } ;
+value_length    = digit, { digit } ;
+map_entry       = map_key, map_value, newline ;
+map_key         = utf8_char, { utf8_char } ;
+map_value       = blob | string | integer | float | none ;
+```
+
+The order of the map descriptors has the same order as the map entries.
+The `key_length` value defines the byte length of the key.
+The `value_length` value defines the byte length of the value.
+A `map_entry` starts with the key bytes and ends with the value bytes.
+The key and value do not use a separate separator between them.
+
+Each map value uses the type in the related map descriptor:
+
+* `blob` returns bytes.
+* `string` returns text.
+* `integer` returns an integer.
+* `float` returns a floating-point number.
+* `none` returns no value.
 
 ### Typed Bulk (`$` prefix)
 

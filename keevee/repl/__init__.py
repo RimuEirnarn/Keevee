@@ -55,6 +55,10 @@ def format_result(result: Any) -> str:
         if not result:
             return "(empty list)"
         return "\n".join(f"{index}) {format_result(item)}" for index, item in enumerate(result, 1))
+    if isinstance(result, dict):
+        if not result:
+            return "(empty map)"
+        return '\n'.join(f"{key} -> {format_result(value)}" for key, value in result.items())
     return str(result)
 
 

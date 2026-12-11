@@ -24,10 +24,14 @@ def parse_bulk_query(data: list[bytes]) -> list[tuple[str, int]]:
 def array_all_string(data) -> TypeGuard[list[str | bytes]]:
     return all(isinstance(x, (str, bytes)) for x in data)
 
-def bind(entry: Entry):
+def _parse_length(entry: Entry):
     if entry.kind in ("string", "blob"):
-        return f"{entry.kind}:{len(entry.value)}"
-    return f"{entry.kind}:{len(str(entry.value))}"
+        return len(entry.value)
+    return len(str(entry.value))
+
+def bind(entry: Entry):
+    length = _parse_length(entry)
+    return f"{entry.kind}:{length}"
 
 def stringify(data: str | bytes | int | float):
     if isinstance(data, str):
@@ -55,6 +59,17 @@ def bind_frame(frame: Frame):
     for data in frame:
         payload += f"${len(data)}\r\n{data}".encode()
     return header + b'\r\n' + payload
+
+def bind_map(mapped: dict[str, Entry]):
+    header = b''
+    payload = b''
+    for key, value in mapped.items():
+        klen = len(key)
+        vlen = _parse_length(value)
+        kind = value.kind
+        header += f"{kind}:{klen}:{vlen},".encode()
+        payload += key.encode() + stringify(value.value) + b'\r\n'
+    return b"%" + header[:-1] + b'\r\n' + payload
 
 class ProtocolReader:
     def __init__(self, stream: BufferedIOBase):
@@ -112,6 +127,23 @@ class ProtocolReader:
                 subdata = self.read_exactly(sublength)
                 xdata.append(subdata)
             return xdata
+
+        if prefix == b"%":
+            # %string:4:4,integer:5:3,float:5:6\r\nnamerimu\r\nlevel100\r\nscore100.56\r\n
+            xmap: dict[str, bytes | str | int | float] = {}
+            subprefixes = payload.split(b',')
+            for subprefix in subprefixes:
+                # NOTE: Example string:4:2
+                kind, klen, vlen = subprefix.split(b':', 2)
+                kind = kind.decode()
+                klen = int(klen)
+                vlen = int(vlen)
+                key = self.read_exactly(klen)
+                value = self.read_exactly(vlen)
+                xmap[key.decode()] = type_casting(value, kind)
+                if self.read_exactly(2) != b'\r\n':
+                    raise ConnectionError("Invalid bulk terminator")
+            return xmap
 
         if prefix == b"$":
             array = payload.split(b',')

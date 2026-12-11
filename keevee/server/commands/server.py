@@ -130,3 +130,10 @@ def server_shutdown():
     with server.lock:
         server.shutdown()
         return Status('ok', "bye-bye~")
+
+@register('testmap')
+def testmap():
+    return {'key0': Entry("string", 'value'),
+            "key1": Entry("integer", 1),
+            "key2": Entry("float", 123.56),
+            "something": Entry("blob", b'\00\04')}

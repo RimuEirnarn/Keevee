@@ -14,7 +14,7 @@ from typing import Any, Iterable
 
 import keevee
 from keevee.error import ProtocolError
-from keevee.protocol.reader import ProtocolReader, bind_bulk_response, bind_frame
+from keevee.protocol.reader import ProtocolReader, bind_bulk_response, bind_frame, bind_map
 from keevee.protocol.request import read_request
 from keevee.protocol.types import Frame
 from keevee.server.commands._registry import REGISTRY
@@ -198,6 +198,9 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
                 response = header + b'\r\n' + payload_data + b'\r\n'
             else:
                 response = header + b'\r\n'
+            return response
+        if isinstance(data, dict):
+            response = bind_map(data)
             return response
         return b'-UNKNOWN RESPONSE\r\n'
 
