@@ -73,7 +73,7 @@
   - [x] HDEL `HDEL key`
   - [x] HEXISTS `HEXISTS key field`
   - [x] HKEYS `HKEYS key`
-  - [ ] HVALS `HVALS key`
+  - [x] HVALS `HVALS key`
   - [ ] HLEN `HLEN key`
   - [ ] HINCRBY `HINCRBY key field value by`
 - [ ] List Implementations

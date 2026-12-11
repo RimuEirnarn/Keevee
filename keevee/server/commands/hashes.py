@@ -46,3 +46,10 @@ def hkeys(key: str):
         return Status("error", str(data.unwrap_error()))
     return Frame(data.unwrap())
 
+@register('hvals')
+def hvals(key: str):
+    data = operations.hvals(key)
+    if data.is_error():
+        return Status("error", str(data.unwrap_error()))
+    return data.unwrap()
+

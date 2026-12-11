@@ -9,18 +9,29 @@ from keevee.utils import Error, Ok, Result
 
 type Hash = dict[str, Entry]
 
-def retrieve_hash(key: str):
-    return store.fetch_live(key, NotFound)
+
+def retrieve_hash(key: str) -> Result[Hash, ValueError | TypeError]:
+    entry = store.fetch_live(key)
+
+    if not entry:
+        return Error(ValueError("Not found"))
+
+    if entry.kind != "hash":
+        return Error(TypeError("Invalid type"))
+
+    return Ok(entry.value)
 
 @atomic
 def hset(key: str, field: str, value: Any) -> Result[str, ValueError]:
     past = store.fetch_live(key)
     if not past:
-        store.put(key, Entry("hash", {field: Entry(*kind_casting(value))}))
-        return Ok("set")
-    if not past.kind == "hash":
+        data = {}
+        store.put(key, Entry("hash", data))
+    elif past.kind == "hash":
+        data = past.value
+    else:
         return Error(ValueError("Cannot overwrite existing key, unset first"))
-    val: Hash = past.value
+
     val[field] = Entry(*kind_casting(value))
     return Ok("set")
 
@@ -69,6 +80,8 @@ def hdel(key: str, field: str):
     if field not in past.value:
         return Ok("ok")
     del past.value[field]
+    if not past.value:
+        store.remove(key)
     return Ok("ok")
 
 @atomic
@@ -88,3 +101,12 @@ def hkeys(key: str):
     if not past.kind == "hash":
         return Error(TypeError("Invalid type"))
     return Ok(tuple(past.value.keys()))
+
+@atomic
+def hvals(key: str):
+    past = store.fetch_live(key)
+    if not past:
+        return Error(ValueError("Not found"))
+    if not past.kind == "hash":
+        return Error(TypeError("Invalid type"))
+    return Ok(tuple(past.value.values()))

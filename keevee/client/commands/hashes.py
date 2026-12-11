@@ -36,4 +36,10 @@ class HashesMixin(CommandMixin):
     
     def hkeys(self, key: str):
         """Return keys of a hash"""
-        return tuple(a.decode() for a in self.execute("HKEYS", key))
+        return tuple(a.decode() for a in self.execute("hkeys", key))
+
+    def hvals(self, key: str):
+        """Return values of a hash"""
+        return self.execute("hkeys", key)
+
+
