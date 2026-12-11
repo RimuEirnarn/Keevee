@@ -29,3 +29,7 @@ class HashesMixin(CommandMixin):
     def hdel(self, key: str, field: str) -> bool:
         """Remove a field from a hash key"""
         return self.execute("HDEL", key, field) == "ok"
+    
+    def hexists(self, key: str, field: str) -> bool:
+        """Check whether a field from a hash key exists"""
+        return self.execute("HEXISTS", key, field) == "exists"

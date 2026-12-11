@@ -71,11 +71,11 @@
   - [x] HMGET `HMGET key field ...`
   - [x] HGETALL `HGETALL key`
   - [x] HDEL `HDEL key`
-  - [ ] HEXISTS `HEXISTS key field`
+  - [x] HEXISTS `HEXISTS key field`
   - [ ] HKEYS `HKEYS key`
   - [ ] HVALS `HVALS key`
   - [ ] HLEN `HLEN key`
-  - [ ] HINCRBY `HINCRBY key field value`BY
+  - [ ] HINCRBY `HINCRBY key field value by`
 - [ ] List Implementations
   - [ ] LPUSH `LPUSH key value ...`. Insert element at the beginning
   - [ ] RPUSH `RPUSH key value ...`. Insert element at the end

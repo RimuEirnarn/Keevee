@@ -33,3 +33,7 @@ def hgetall(key: str):
 @register('hdel')
 def hdel(key: str, field: str):
     return unwrap(operations.hdel(key, field))
+
+@register('hexists')
+def hexists(key: str, field: str):
+    return unwrap(operations.hexists(key, field))
