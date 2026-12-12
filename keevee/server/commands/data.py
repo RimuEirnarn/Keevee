@@ -92,4 +92,7 @@ def make_decrby(key: str, value: str):
 
 @register("strlen")
 def make_strlen(key: str):
-    return to_status(operations.strlen(key))
+    ret = operations.strlen(key)
+    if is_error(ret):
+        return to_status(ret)
+    return ret.unwrap()
