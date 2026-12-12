@@ -1,8 +1,8 @@
 from dataclasses import dataclass, field
 from time import time
-from typing import TYPE_CHECKING, Any, Callable, Literal, Sequence
+from typing import TYPE_CHECKING, Any, Callable, Literal, Sequence, TypeVar
 
-from keevee.engine.store import Entry
+from keevee.engine.basic import TypedValue
 from keevee.utils import Error, Ok, Result, is_ok
 
 if TYPE_CHECKING:
@@ -53,7 +53,8 @@ def mcast[T](
     return Ok(tuple(x))
 
 
-type Map = dict[str, Entry]
-type Response = Status | int | float | str | list[str] | list[bytes] | tuple[
+type Map = dict[str, TypedValue]
+TypedV = TypeVar("TypedV", bound=TypedValue)
+type Response[TypedV] = Status | int | float | str | list[str] | list[bytes] | tuple[
     str, ...
-] | tuple[bytes, ...] | Entry | Sequence[Entry] | list[Entry | object] | Map | None
+] | tuple[bytes, ...] | TypedV | Sequence[TypedV] | list[TypedV | object] | Map | None

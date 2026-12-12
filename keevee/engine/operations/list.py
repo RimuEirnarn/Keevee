@@ -1,12 +1,12 @@
 from typing import Any, Literal
 
-from keevee.engine.basic import Entry, kind_casting
+from keevee.engine.basic import Entry, TypedValue, kind_casting
 from keevee.engine.operations.common import atomic
 from keevee.engine.store import store
 from keevee.protocol.types import NotFound
 from keevee.utils import Error, Ok, Result, is_error
 
-type Array = list[Entry]
+type Array = list[TypedValue]
 default_entry = Entry("none", None)
 
 
@@ -67,7 +67,7 @@ def rpush(key: str, *values: Any) -> Result[str, TypeError]:
 
 
 @atomic
-def lpop(key: str) -> Result[Entry, ValueError | TypeError]:
+def lpop(key: str) -> Result[TypedValue, ValueError | TypeError]:
     result = retrieve_array(key)
     if is_error(result):
         return result
@@ -81,7 +81,7 @@ def lpop(key: str) -> Result[Entry, ValueError | TypeError]:
 
 
 @atomic
-def rpop(key: str) -> Result[Entry, ValueError | TypeError]:
+def rpop(key: str) -> Result[TypedValue, ValueError | TypeError]:
     result = retrieve_array(key)
     if is_error(result):
         return result
@@ -121,7 +121,7 @@ def llen(key: str):
 
 
 @atomic
-def lindex(key: str, index: int) -> Result[Entry, ValueError | TypeError]:
+def lindex(key: str, index: int) -> Result[TypedValue, ValueError | TypeError]:
     result = retrieve_array(key)
     if is_error(result):
         return result

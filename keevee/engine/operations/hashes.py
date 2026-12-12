@@ -2,13 +2,13 @@
 
 from typing import Any
 
-from keevee.engine.basic import Entry, kind_casting
+from keevee.engine.basic import Entry, TypedValue, kind_casting
 from keevee.engine.operations.common import atomic
 from keevee.engine.store import store
 from keevee.protocol.types import NotFound
 from keevee.utils import Error, Ok, Result, is_error
 
-type Hash = dict[str, Entry]
+type Hash = dict[str, TypedValue]
 default_entry = Entry("none", None)
 
 
@@ -44,7 +44,7 @@ def hset(key: str, *pairs: Any) -> Result[str, ValueError]:
 
 
 @atomic
-def hget(key: str, field: str) -> Result[Entry, ValueError | TypeError]:
+def hget(key: str, field: str) -> Result[TypedValue, ValueError | TypeError]:
     result = retrieve_hash(key)
     if is_error(result):
         return result

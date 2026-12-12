@@ -2,6 +2,7 @@ from io import BufferedIOBase
 from shlex import split
 from typing import TypeGuard
 
+from keevee.engine.basic import TypedValue
 from keevee.engine.store import Entry
 from keevee.error import KeeveeError, ProtocolError
 from keevee.protocol import MAX_SIZE
@@ -27,13 +28,13 @@ def array_all_string(data) -> TypeGuard[list[str | bytes]]:
     return all(isinstance(x, (str, bytes)) for x in data)
 
 
-def _parse_length(entry: Entry):
+def _parse_length(entry: TypedValue):
     if entry.kind in ("string", "blob"):
         return len(entry.value)
     return len(str(entry.value))
 
 
-def bind(entry: Entry):
+def bind(entry: TypedValue):
     length = _parse_length(entry)
     return f"{entry.kind}:{length}"
 
@@ -46,7 +47,7 @@ def stringify(data: str | bytes | int | float):
     return data
 
 
-def bind_bulk_response(data: list[Entry | object] | list[str | bytes]):
+def bind_bulk_response(data: list[TypedValue | object] | list[str | bytes]):
     if array_all_string(data):
         return (
             b"$"
@@ -75,7 +76,7 @@ def bind_frame(frame: Frame):
     return header + b"\r\n" + payload
 
 
-def bind_map(mapped: dict[str, Entry]):
+def bind_map(mapped: dict[str, TypedValue]):
     header = b""
     payload = b""
     for key, value in mapped.items():

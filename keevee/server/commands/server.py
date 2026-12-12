@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Sequence
 
 import keevee.server
 from keevee.engine import operations
-from keevee.engine.basic import Entry
+from keevee.engine.basic import Entry, TypedValue
 from keevee.server.commands._registry import register
 from keevee.server.context import get_current_client
 from keevee.server.diagnostics import get_memory_usage

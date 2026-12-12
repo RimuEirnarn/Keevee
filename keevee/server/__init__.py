@@ -13,6 +13,7 @@ from time import sleep, time
 from typing import Any, Iterable
 
 import keevee
+from keevee.engine.basic import TypedValue
 from keevee.error import ProtocolError
 from keevee.protocol.reader import (
     ProtocolReader,
@@ -28,7 +29,7 @@ from keevee.server.context import (
     reset_current_client,
     set_current_client,
 )
-from keevee.server.utils import ClientRegistry, ServerStats, Status
+from keevee.server.utils import ClientRegistry, Response, ServerStats, Status
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 6371
@@ -189,7 +190,7 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
             )
             return b"-ERR unknown command\r\n"
         fn = REGISTRY[command]
-        data = fn(*args[1:])
+        data: Response[TypedValue] = fn(*args[1:])
         if data is None:
             return b"_\r\n"
         if isinstance(data, Status):
