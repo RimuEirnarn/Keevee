@@ -24,6 +24,22 @@ class ReturnEnum(IntEnum):
     PASS = 1
 
 
+class EarlyExit(BaseException):
+    """Early exit"""
+
+
+def read_execute(db: Connection, path: str):
+    with open(path, encoding="utf-8") as f:
+        data = tuple(a.strip() for a in f.readlines())
+    for line in data:
+        tokens = split(line)
+        if tokens[0].lower() == "exit":
+            return ReturnEnum.EXIT
+        print(f"[IMPORT] >>> {line}")
+        print("[IMPORT] <<<", db.execute(*tokens))
+    return ReturnEnum.PASS
+
+
 def setup(host: str, port: int) -> Connection:
     """Connect to a Keevee server and show its connection banner."""
     db = Connection(host, port)
@@ -108,13 +124,17 @@ def dispatch_repl_command(command: str, args: list[str], history: list[str]):
     return ReturnEnum.PASS
 
 
-def repl(host: str, port: int) -> None:
+def repl(host: str, port: int, init_file: str | None = None) -> None:
     db: Connection | None = None
     history: list[str] = []
 
     try:
         db = setup(host, port)
         print(f"Connected to Keevee at {host}:{port}. Type 'help' for assistance.")
+        if init_file:
+            print("Init file detected, reading...")
+            if read_execute(db, init_file) == ReturnEnum.EXIT:
+                raise EarlyExit
 
         while True:
             try:
@@ -179,6 +199,8 @@ def repl(host: str, port: int) -> None:
         print(f"ERR: cannot connect to {host}:{port}: {exc}")
     except KeyboardInterrupt:
         print("\nInterrupted")
+    except EarlyExit:
+        pass
     finally:
         if db is not None:
             db.close()
@@ -195,9 +217,10 @@ def parse_args(argv: Iterable[str] | None = None) -> Any:
     parser.add_argument(
         "-v", "--version", action="version", version=f"%(prog)s {keevee.__version__}"
     )
+    parser.add_argument("-I", "--importfile", help="Read and import the file")
     return parser.parse_args(argv)
 
 
 def repl_cli():
     args = parse_args()
-    repl(args.host, args.port)
+    repl(args.host, args.port, args.importfile)

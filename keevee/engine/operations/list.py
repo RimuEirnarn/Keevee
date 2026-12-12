@@ -25,8 +25,8 @@ def retrieve_array(key: str) -> Result[Array, ValueError | TypeError]:
 @atomic
 def lpush(key: str, *values: Any) -> Result[str, TypeError]:
     past = store.fetch_live(key)
-    data: list[Entry] = []
     if not past:
+        data: list[Entry] = []
         store.put(key, Entry("list", data))
     elif past.kind == "list":
         data = past.value
@@ -41,8 +41,8 @@ def lpush(key: str, *values: Any) -> Result[str, TypeError]:
 @atomic
 def rpush(key: str, *values: Any) -> Result[str, TypeError]:
     past = store.fetch_live(key)
-    data: list[Entry] = []
     if not past:
+        data: list[Entry] = []
         store.put(key, Entry("list", data))
     elif past.kind == "list":
         data = past.value
@@ -80,3 +80,11 @@ def rpop(key: str) -> Result[Entry, ValueError | TypeError]:
     if len(array) == 0:
         store.remove(key)
     return Ok(data)
+
+
+@atomic
+def lgetall(key: str):
+    result = retrieve_array(key)
+    if is_error(result):
+        return result
+    return Ok(result.unwrap())

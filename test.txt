@@ -1,0 +1,5 @@
+clear
+lpush onlines Rimu Cyrene Lilith
+rpush onlines Nihilux Phainon Venti
+lgetall onlines
+exit

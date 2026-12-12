@@ -32,3 +32,11 @@ def rpop(key: str):
     if is_error(res):
         return to_status(res)
     return unwrap_entry(res)
+
+
+@register("lgetall")
+def lgetall(key: str):
+    res = operations.lgetall(key)
+    if is_error(res):
+        return to_status(res)
+    return res.unwrap()
