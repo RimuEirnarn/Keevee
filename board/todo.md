@@ -78,7 +78,7 @@
   - [x] HINCRBY `HINCRBY key field value by`
 - [ ] List Implementations
   - [x] LPUSH `LPUSH key value ...`. Insert element at the beginning
-  - [ ] RPUSH `RPUSH key value ...`. Insert element at the end
+  - [x] RPUSH `RPUSH key value ...`. Insert element at the end
   - [ ] LPOP `LPOP key`. Return and remove the first element
   - [ ] RPOP `RPOP key`. Return and remove the last element
   - [ ] LRANGE `LRANGE key start stop`. Retrieve range of elements

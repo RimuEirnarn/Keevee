@@ -36,3 +36,19 @@ def lpush(key: str, *values: Any) -> Result[str, TypeError]:
     for value in values:
         data.insert(0, Entry(*kind_casting(value)))
     return Ok("set")
+
+
+@atomic
+def rpush(key: str, *values: Any) -> Result[str, TypeError]:
+    past = store.fetch_live(key)
+    data: list[Entry] = []
+    if not past:
+        store.put(key, Entry("list", data))
+    elif past.kind == "list":
+        data = past.value
+    else:
+        return Error(TypeError("Invalid type"))
+
+    for value in values:
+        data.append(Entry(*kind_casting(value)))
+    return Ok("set")

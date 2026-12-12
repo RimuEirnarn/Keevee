@@ -11,3 +11,8 @@ from keevee.utils import is_error
 @register("lpush")
 def lpush(key: str, *values: Any):
     return to_status(operations.lpush(key, *values))
+
+
+@register("rpush")
+def rpush(key: str, *values: Any):
+    return to_status(operations.rpush(key, *values))
