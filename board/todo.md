@@ -87,7 +87,7 @@
   - [ ] LSET `LSET key index value`. Set an value to an index.
   - [ ] LREM `LREM key count value`. Remove matching `value` up to `count`
   - [ ] LTRIM `LTRIM key start stop`. Keep only the sliced parts with `start` to the `end`.
-  - [ ] LGETALL `LGETALL key`. Return all members.
+  - [x] LGETALL `LGETALL key`. Return all members.
 - [ ] Set Implementation
   - [ ] SADD `SADD key member ...`. Add members
   - [ ] SREM `SREM key member ...`. Remove members.
