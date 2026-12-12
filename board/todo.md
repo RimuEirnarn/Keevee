@@ -65,7 +65,7 @@
 
 ### Advanced Data Operations
 
-- [ ] Hash Implementations
+- [x] Hash Implementations
   - [x] HSET `HSET key field value`. Hash SET
   - [x] HGET `HGET key field`
   - [x] HMGET `HMGET key field ...`
@@ -75,7 +75,7 @@
   - [x] HKEYS `HKEYS key`
   - [x] HVALS `HVALS key`
   - [x] HLEN `HLEN key`
-  - [ ] HINCRBY `HINCRBY key field value by`
+  - [x] HINCRBY `HINCRBY key field value by`
 - [ ] List Implementations
   - [ ] LPUSH `LPUSH key value ...`. Insert element at the beginning
   - [ ] RPUSH `RPUSH key value ...`. Insert element at the end
