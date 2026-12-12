@@ -118,6 +118,16 @@ def test_ping(db: Connection) -> None:
         f"{client_end - start:.6f}s (client)"
     )
 
+def test_hashes(db: Connection):
+    db.hset("user", "name", "Rimu Aerisya")
+    db.hset("user", "level", 100)
+    db.hset("user", "rank", "T0")
+    db.hset("user", "score", 95.150)
+    db.hset("user", "id", b'\r\n')
+    print("Name:", db.hget("user", "name"))
+    print("Name & Level:",db.hmget('user', "name", 'level'))
+    print("Rank in user?", db.hexists('user', 'rank'))
+    print('user', db.hgetall('user'))
 
 def main() -> None:
     db = Connection(HOST, PORT)
@@ -131,6 +141,7 @@ def main() -> None:
         # test_expiration(db)
         # test_expiration_stage2(db)
         # test_expiration_stage3(db)
+        test_hashes(db)
         test_ttl(db)
         test_ping(db)
         test_diagnostics(db)
