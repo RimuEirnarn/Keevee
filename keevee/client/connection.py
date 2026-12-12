@@ -5,10 +5,13 @@ from keevee.client.commands.data import DataMixin
 from keevee.client.commands.hashes import HashesMixin
 from keevee.client.commands.keyexpy import KeyExpirityMixin
 from keevee.client.commands.keys import KeysMixin
+from keevee.client.commands.list import ListMixin
 from keevee.client.commands.server import ServerMixin
 
 
-class Connection(DataMixin, KeysMixin, ServerMixin, KeyExpirityMixin, HashesMixin):
+class Connection(
+    DataMixin, KeysMixin, ServerMixin, KeyExpirityMixin, HashesMixin, ListMixin
+):
     """Connection class to Keevee server.
 
     To initialize you can pass the host and port."""
