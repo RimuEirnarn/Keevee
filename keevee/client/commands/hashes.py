@@ -18,11 +18,14 @@ class HashesMixin(CommandMixin):
         """Get a value of a field of a hash key"""
         return self.execute("HGET", key, field)
     
-    def hmget(self, key: str, *fields: str):
+    def hmget(self, key: str, *fields: str) -> list[Any]:
         """Get values of fields of a hash key"""
-        return self.execute("HMGET", key, *fields)
+        a = self.execute("HMGET", key, *fields)
+        if not isinstance(a, list):
+            return [a]
+        return a
     
-    def hgetall(self, key: str):
+    def hgetall(self, key: str) -> dict[str, Any]:
         """Return all values of a hash key"""
         return self.execute("HGETALL", key)
 
@@ -36,12 +39,16 @@ class HashesMixin(CommandMixin):
     
     def hkeys(self, key: str):
         """Return keys of a hash"""
-        return tuple(a.decode() for a in self.execute("hkeys", key))
+        return tuple(a.decode() for a in self.execute("HKEYS", key))
 
-    def hvals(self, key: str):
+    def hvals(self, key: str) -> list[Any]:
         """Return values of a hash"""
-        return self.execute("hvals", key)
+        return self.execute("HVALS", key)
 
-    def hlen(self, key: str):
+    def hlen(self, key: str) -> int:
         """Return the length of a hash"""
-        return self.execute("hlen", key)
+        return self.execute("HLEN", key)
+
+    def hincrby(self, key: str, field: str, value: int):
+        """Increment a field of a hash by a value"""
+        return self.execute("HINCRBY", key, field, value)

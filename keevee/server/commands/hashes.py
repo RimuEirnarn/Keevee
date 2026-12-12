@@ -60,3 +60,10 @@ def hlen(key: str):
     if is_error(data):
         return Status("error", str(data.unwrap_error()))
     return data.unwrap()
+
+@register('hincrby')
+def hincrby(key: str, field: str, value: int):
+    try:
+        return unwrap(operations.hincrby(key, field, int(value)))
+    except (TypeError, ValueError) as e:
+        return Status('error', str(e))

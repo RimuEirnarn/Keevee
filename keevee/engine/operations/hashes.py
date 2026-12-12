@@ -8,7 +8,7 @@ from keevee.protocol.types import NotFound
 from keevee.utils import Error, Ok, Result, is_error
 
 type Hash = dict[str, Entry]
-
+default_entry = Entry("none", None)
 
 def retrieve_hash(key: str) -> Result[Hash, ValueError | TypeError]:
     entry = store.fetch_live(key)
@@ -60,7 +60,7 @@ def hgetall(key: str):
     if is_error(result):
         return result
     past = result.unwrap()
-    return Ok(tuple(past.values()))
+    return Ok(past)
 
 @atomic
 def hdel(key: str, field: str):
@@ -106,3 +106,15 @@ def hlen(key: str):
         return result
     past = result.unwrap()
     return Ok(len(past))
+
+@atomic
+def hincrby(key: str, field: str, value: int):
+    result = retrieve_hash(key)
+    if is_error(result):
+        return result
+    past = result.unwrap()
+    if past.get(field, default_entry).kind != "integer":
+        return Error(TypeError("Type must be integer"))
+    x: Entry = past.get(field) # type: ignore
+    x.value += value
+    return Ok("set")
