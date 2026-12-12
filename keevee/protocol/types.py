@@ -25,6 +25,7 @@ CASTER = dict(zip(TYPES, (int, str, bytes, float, lambda x: x)))
 NotFound = object()
 
 def type_casting(value: bytes, typeof: str) -> Any:
+    """Type casting from typeof"""
     if typeof in TYPES and typeof != "none":
         if typeof == "string":
             return value.decode()

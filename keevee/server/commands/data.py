@@ -3,11 +3,11 @@ from typing import Any
 from keevee.engine import operations
 from keevee.server.commands._registry import register
 from keevee.server.commands.common import unwrap_entry
-from keevee.server.utils import Status, unwrap
-from keevee.utils import is_error
+from keevee.server.utils import Status, cast, to_status
+from keevee.utils import Error, is_error
 
 @register("set")
-def make_set(name: str, value: Any):
+def make_set(name: str, value: str):
     operations.setval(name, value)
     return Status('ok', 'ok')
 
@@ -23,54 +23,60 @@ def make_get(name: str):
 @register("settyped")
 def make_settyped(name: str, typeof: str, value: Any):
     res = operations.settyped(name, typeof, value)
-    return unwrap(res)
+    return to_status(res)
 
 @register("mset")
-def make_mset(*pairs: Any):
+def make_mset(*pairs: str):
     res = operations.mset(*pairs)
-    return unwrap(res)
+    return to_status(res)
 
 @register("mget")
-def make_mget(*keys):
+def make_mget(*keys: str):
     res = operations.mget(*keys).unwrap()
     return res
 
 @register("mgettype")
-def make_mgettype(*keys):
+def make_mgettype(*keys: str):
     res = operations.mgettype(*keys).unwrap()
     return res
 
 @register("setnx")
-def make_setnx(key: str, value: Any):
+def make_setnx(key: str, value: str):
     res = operations.setnx(key, value)
-    return unwrap(res)
+    return to_status(res)
 
 @register("getset")
-def make_getset(key: str, value: Any):
+def make_getset(key: str, value: str):
     res = operations.getset(key, value).unwrap()
     return None if not res else [res]
 
 @register("append")
-def make_append(key: str, value: str | bytes):
+def make_append(key: str, value: str):
     res = operations.append(key, value)
-    return unwrap(res)
+    return to_status(res)
 
 @register('incr')
 def make_incr(key: str):
-    return unwrap(operations.incr(key))
+    return to_status(operations.incr(key))
 
 @register('decr')
 def make_decr(key: str):
-    return unwrap(operations.decr(key))
+    return to_status(operations.decr(key))
 
 @register('incrby')
-def make_incrby(key: str, value: int):
-    return unwrap(operations.incrby(key, value))
+def make_incrby(key: str, value: str):
+    rnum = cast(int, value)
+    if is_error(rnum):
+        return to_status(rnum)
+    return to_status(operations.incrby(key, rnum.unwrap()))
 
 @register('decrby')
 def make_decrby(key: str, value: str):
-    return unwrap(operations.decrby(key, value))
+    try:
+        return to_status(operations.decrby(key, value))
+    except (ValueError, TypeError) as e:
+        return to_status(Error(e))
 
 @register('strlen')
 def make_strlen(key: str):
-    return unwrap(operations.strlen(key))
+    return to_status(operations.strlen(key))

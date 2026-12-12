@@ -3,13 +3,13 @@ from typing import Any
 from keevee.engine import operations
 from keevee.server.commands._registry import register
 from keevee.server.commands.common import unwrap_entry
-from keevee.server.utils import Status, unwrap
+from keevee.server.utils import Status, to_status
 from keevee.protocol.types import Frame
 from keevee.utils import is_error
 
 @register("hset")
 def hset(key: str, field: str, value: Any):
-    return unwrap(operations.hset(key, field, value))
+    return to_status(operations.hset(key, field, value))
 
 @register("hget")
 def hget(key: str, field: str):
@@ -34,11 +34,11 @@ def hgetall(key: str):
 
 @register('hdel')
 def hdel(key: str, field: str):
-    return unwrap(operations.hdel(key, field))
+    return to_status(operations.hdel(key, field))
 
 @register('hexists')
 def hexists(key: str, field: str):
-    return unwrap(operations.hexists(key, field))
+    return to_status(operations.hexists(key, field))
 
 @register('hkeys')
 def hkeys(key: str):
@@ -64,6 +64,6 @@ def hlen(key: str):
 @register('hincrby')
 def hincrby(key: str, field: str, value: int):
     try:
-        return unwrap(operations.hincrby(key, field, int(value)))
+        return to_status(operations.hincrby(key, field, int(value)))
     except (TypeError, ValueError) as e:
         return Status('error', str(e))

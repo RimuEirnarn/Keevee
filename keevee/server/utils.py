@@ -1,9 +1,9 @@
 from time import time
-from typing import Any, Literal, TYPE_CHECKING, Sequence
+from typing import Any, Callable, Literal, TYPE_CHECKING, Sequence
 from dataclasses import dataclass, field
 
 from keevee.engine.store import Entry
-from keevee.utils import Result, is_ok
+from keevee.utils import Error, Ok, Result, is_ok
 
 if TYPE_CHECKING:
     from keevee.server import KeeveeHandler
@@ -22,10 +22,16 @@ class ServerStats:
 class ClientRegistry:
     clients: dict[int, "KeeveeHandler"] = field(default_factory=dict)
 
-def unwrap(res: Result[Any, Any]):
+def to_status(res: Result[Any, Any]):
     if is_ok(res):
         return Status('ok', str(res.unwrap()))
     return Status("error", str(res.unwrap_error()))
+
+def cast[T](type_: Callable[[Any], T], value: Any) -> Result[T, ValueError | TypeError]:
+    try:
+        return Ok(type_(value))
+    except (ValueError, TypeError) as e:
+        return Error(e)
 
 type Map = dict[str, Entry]
 type Response = Status | int | float | str | list[str] | list[bytes] | tuple[str, ...] | tuple[bytes, ...] | Entry | Sequence[Entry] | list[Entry | object] | Map | None
