@@ -18,7 +18,6 @@ def make_get(name: str):
     data = operations.get(name)
     if is_error(data):
         return Status("error", str(data.unwrap_error()))
-    assert is_ok(data)
     return unwrap_entry(data)
 
 
