@@ -1,14 +1,7 @@
-from typing import Any, Sequence
+from typing import Any
 
+from keevee.client.commands.common import cast
 from keevee.client.types import CommandMixin
-from keevee.error import KeeveeError
-from keevee.protocol.types import Blob
-
-
-def cast(val: Any):
-    if isinstance(val, bytes):
-        return Blob(val)
-    return val
 
 
 class HashesMixin(CommandMixin):
