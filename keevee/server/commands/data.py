@@ -4,7 +4,7 @@ from keevee.engine import operations
 from keevee.server.commands._registry import register
 from keevee.server.commands.common import unwrap_entry
 from keevee.server.utils import Status, cast, to_status
-from keevee.utils import Error, is_error
+from keevee.utils import Error, is_error, is_ok
 
 
 @register("set")
@@ -18,8 +18,8 @@ def make_get(name: str):
     data = operations.get(name)
     if is_error(data):
         return Status("error", str(data.unwrap_error()))
-    xdata = data.unwrap()
-    return unwrap_entry(xdata)
+    assert is_ok(data)
+    return unwrap_entry(data)
 
 
 @register("settyped")
