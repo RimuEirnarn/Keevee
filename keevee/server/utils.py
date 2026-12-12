@@ -40,6 +40,19 @@ def cast[T](type_: Callable[[Any], T], value: Any) -> Result[T, ValueError | Typ
         return Error(e)
 
 
+def mcast[T](
+    type_: Callable[[Any], T], values: Sequence[Any]
+) -> Result[tuple[T, ...], ValueError | TypeError]:
+    x = []
+    for val in values:
+        res = cast(type_, val)
+        if is_ok(res):
+            x.append(res.unwrap())
+            continue
+        return res
+    return Ok(tuple(x))
+
+
 type Map = dict[str, Entry]
 type Response = Status | int | float | str | list[str] | list[bytes] | tuple[
     str, ...
