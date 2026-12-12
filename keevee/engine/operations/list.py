@@ -52,3 +52,12 @@ def rpush(key: str, *values: Any) -> Result[str, TypeError]:
     for value in values:
         data.append(Entry(*kind_casting(value)))
     return Ok("set")
+
+
+@atomic
+def lpop(key: str) -> Result[Entry, ValueError | TypeError]:
+    result = retrieve_array(key)
+    if is_error(result):
+        return result
+    data = result.unwrap().pop(0)
+    return Ok(data)

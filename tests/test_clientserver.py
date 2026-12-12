@@ -243,3 +243,5 @@ def test_hashes(db: Connection):
 def test_lists(db: Connection):
     assert db.lpush("onlines", "Rimu", "Eve", "Cyrene")
     assert db.rpush("onlines", "Lilith", "Nihilux")
+
+    assert db.lpop("onlines") == "Cyrene"

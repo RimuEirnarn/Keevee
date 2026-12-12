@@ -5,7 +5,7 @@ from keevee.protocol.types import Frame
 from keevee.server.commands._registry import register
 from keevee.server.commands.common import unwrap_entry
 from keevee.server.utils import Status, to_status
-from keevee.utils import is_error
+from keevee.utils import is_error, is_ok
 
 
 @register("lpush")
@@ -16,3 +16,11 @@ def lpush(key: str, *values: Any):
 @register("rpush")
 def rpush(key: str, *values: Any):
     return to_status(operations.rpush(key, *values))
+
+
+@register("lpop")
+def lpop(key: str):
+    res = operations.lpop(key)
+    if is_error(res):
+        return to_status(res)
+    return unwrap_entry(res)

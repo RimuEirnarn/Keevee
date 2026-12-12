@@ -12,3 +12,7 @@ class ListMixin(CommandMixin):
     def rpush(self, key: str, *values: Any) -> bool:
         """Push item(s) at the end"""
         return self.execute("RPUSH", key, *mcast(values)) == "set"
+
+    def lpop(self, key: str):
+        """Pop the first element"""
+        return self.execute("LPOP", key)
