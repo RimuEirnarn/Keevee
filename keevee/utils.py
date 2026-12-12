@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any, Callable, NoReturn, TypeGuard
+from typing import Any, Callable, NoReturn, TypeIs
 
 from .error import UnwrapError
 
@@ -103,9 +103,9 @@ class Error[E: Exception]:
 type Result[T, E: Exception] = Ok[T] | Error[E]
 
 
-def is_ok[T, E: Exception](result: Result[T, E]) -> TypeGuard[Ok[T]]:
+def is_ok[T, E: Exception](result: Result[T, E]) -> TypeIs[Ok[T]]:
     return isinstance(result, Ok)
 
 
-def is_error[T, E: Exception](result: Result[T, E]) -> TypeGuard[Error[E]]:
+def is_error[T, E: Exception](result: Result[T, E]) -> TypeIs[Error[E]]:
     return isinstance(result, Error)
