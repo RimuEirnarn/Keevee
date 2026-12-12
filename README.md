@@ -14,7 +14,7 @@ Once cloned, you can run `server.py`
 
 ### Using (Client)
 
-You can test it via running `client.py` or if you want to directly interact with it, try the repl `repl.py`
+Try the repl `repl.py`
 
 #### REPL Example
 

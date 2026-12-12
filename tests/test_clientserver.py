@@ -1,47 +1,237 @@
+from contextlib import suppress
 from os.path import realpath
 from sys import path
+from time import perf_counter, sleep, time
 from typing import Any, Sequence
+
+import pytest
 
 path.insert(0, realpath(__file__ + "/../../"))
 from keevee.client.connection import Connection
+from keevee.error import KeeveeError
 
 HOST = "127.0.0.1"
 PORT = 6371
 
 
-def within_sequence(data: Sequence[Any], testcase: Sequence[Any]):
-    return all(((lambda y: y in testcase)(x) for x in data))
+def within_sequence(data: Sequence[Any], testcase: Sequence[Any]) -> bool:
+    return all(x in testcase for x in data)
 
 
-db = Connection(HOST, PORT)
+@pytest.fixture
+def db():
+    connection = Connection(HOST, PORT)
+    connection.clear()
+    yield connection
+    connection.clear()
+    connection.close()
 
 
-def test_set():
-    db.set("name", "Rimu Aerisya")
-
-
-def test_get():
+def test_set(db: Connection):
     db.set("name", "Rimu Aerisya")
     assert db.get("name") == "Rimu Aerisya"
 
 
-def test_delete():
+def test_get(db: Connection):
+    db.set("name", "Rimu Aerisya")
+    assert db.get("name") == "Rimu Aerisya"
+
+
+def test_delete(db: Connection):
     db.set("name", "Rimu Aerisya")
     assert db.delete("name") is True
 
 
-def test_exists():
+def test_exists(db: Connection):
     db.set("name", "Rimu Aerisya")
     assert db.exists("name") is True
 
 
-def test_keys():
+def test_keys(db: Connection):
     db.set("name", "Rimu Aerisya")
     db.set("level", 100)
     db.set("rank", "T0")
     assert within_sequence(db.keys(), ("name", "rank", "level"))
 
 
-def test_typeof():
+def test_typeof(db: Connection):
     db.set("name", "Rimu Aerisya")
     assert db.typeof("name") == "string"
+
+
+def test_server(db: Connection):
+    response = db.server_info()
+    assert "127.0.0.1" in response
+
+
+def test_basic_values(db: Connection):
+    db.set("name", "Rimu Aerisya")
+    db.set("rank", "T0")
+    db.set("level", 100)
+    db.set("something", b"123\x03\x93")
+    db.set("broken:1", "haha")
+    db.mset(("data:1", "T0"), ("data:2", "T1"))
+
+    assert db.get("name") == "Rimu Aerisya"
+    assert db.get("rank") == "T0"
+    assert db.get("level") == 100
+    assert db.get("something") == b"123\x03\x93"
+
+
+def test_conditional_and_replace(db: Connection):
+    assert db.setnx("data:3", "2") is True
+    assert db.setnx("data:3", "3") is False
+    assert db.get("data:3") == 2
+
+    db.set("rank", "T0")
+    assert db.getset("rank", "T1") == "T0"
+    assert db.get("rank") == "T1"
+    assert db.getset("data:4", "999") is None
+
+
+def test_numeric_and_string_operations(db: Connection):
+    db.set("name", "Rimu Aerisya")
+    db.set("rank", "T0")
+    db.set("level", 100)
+    db.set("something", b"123\x03\x93")
+
+    db.incr("level")
+    db.decr("level")
+    db.incrby("level", 20)
+    db.decrby("level", 5)
+    db.append("rank", ".5")
+
+    assert db.get("name") == "Rimu Aerisya"
+    assert db.strlen("name") == 12
+    assert db.get("rank") == "T0.5"
+    assert db.get("level") == 115
+    assert db.get("something") == b"123\x03\x93"
+
+
+def test_key_operations(db: Connection):
+    for name, value in (
+        ("name", "Rimu Aerisya"),
+        ("rank", "T0"),
+        ("level", 100),
+        ("something", b"123\x03\x93"),
+        ("broken:1", "haha"),
+        ("data:1", "T0"),
+        ("data:2", "T1"),
+        ("data:3", "2"),
+        ("data:4", "999"),
+    ):
+        db.set(name, value)
+
+    db.rename("data:4", "unused")
+    assert within_sequence(
+        db.keys(),
+        (
+            "name",
+            "rank",
+            "level",
+            "something",
+            "broken:1",
+            "data:1",
+            "data:2",
+            "data:3",
+            "unused",
+        ),
+    )
+    assert db.size() == 9
+    assert db.exists("name") is True
+    assert db.typeof("name") == "string"
+
+    assert db.delete("rank") is True
+    assert db.delete("unused") is True
+    assert db.size() == 7
+
+
+def test_typed_values(db: Connection):
+    db.set("name", "Rimu Aerisya")
+    db.set("level", 100)
+    db.set("something", b"123\x03\x93")
+    db.set("broken:1", "haha")
+    db.settyped("rank", "float", "3.1")
+
+    keys = ("name", "rank", "level", "something", "broken:1")
+    assert db.mget(*keys) == ["Rimu Aerisya", 3.1, 100, b"123\x03\x93", "haha"]
+    assert db.mgettype(*keys) == ["string", "float", "integer", "blob", "string"]
+
+
+def test_expiration(db: Connection):
+    db.set("data:e5", "valid for 2 seconds")
+    db.expire("data:e5", 2)
+    assert db.get("data:e5") == "valid for 2 seconds"
+    sleep(2)
+    with suppress(KeeveeError):
+        db.get("data:e5")
+    assert not db.exists("data:e5")
+
+
+def test_expiration_stage2(db: Connection):
+    db.set("data:5", "valid for 250ms")
+    db.pexpire("data:5", 250)
+    assert db.get("data:5") == "valid for 250ms"
+    sleep(0.25)
+    with suppress(KeeveeError):
+        db.get("data:5")
+    assert not db.exists("data:5")
+
+
+def test_expiration_stage3(db: Connection):
+    db.set("data:5", "valid for <this time>")
+    timed = time() + 2
+    db.expireat("data:5", timed)
+    assert db.get("data:5") == "valid for <this time>"
+    sleep(2)
+    with suppress(KeeveeError):
+        db.get("data:5")
+    assert not db.exists("data:5")
+
+
+def test_ttl(db: Connection):
+    db.set("data:6", "valid for 3 hours")
+    db.expire("data:6", 3600 * 3)
+    assert 0 < db.ttl("data:6") <= 3600 * 3
+    assert 0 < db.pttl("data:6") <= 3600 * 3000
+
+    assert db.persist("data:6") == "set"
+    assert db.ttl("data:6") == -1
+    assert db.pttl("data:6") == -1
+
+
+def test_diagnostics(db: Connection):
+    assert "keevee_version" in db.info()
+    assert "Keyspace" in db.info("keyspace")
+    assert isinstance(db.clientid(), int)
+    assert "addr=" in db.client_list()
+
+
+def test_ping(db: Connection):
+    start = perf_counter()
+    response = db.ping()
+    client_end = perf_counter()
+
+    assert "!" in response
+    server_end = float(response.split("!")[1])
+    assert server_end >= start
+    assert client_end >= start
+
+
+def test_hashes(db: Connection):
+    db.hset("user", "name", "Rimu Aerisya")
+    db.hset("user", "level", 100)
+    db.hset("user", "rank", "T0")
+    db.hset("user", "score", 95.150)
+    db.hset("user", "id", b"\r\n")
+
+    assert db.hget("user", "name") == "Rimu Aerisya"
+    assert db.hmget("user", "name", "level") == ["Rimu Aerisya", 100]
+    assert db.hexists("user", "rank") is True
+    assert db.hgetall("user") == {
+        "name": "Rimu Aerisya",
+        "level": 100,
+        "rank": "T0",
+        "score": 95.15,
+        "id": b"\r\n",
+    }
