@@ -81,7 +81,7 @@
   - [x] RPUSH `RPUSH key value ...`. Insert element at the end
   - [x] LPOP `LPOP key`. Return and remove the first element
   - [x] RPOP `RPOP key`. Return and remove the last element
-  - [ ] LRANGE `LRANGE key start stop`. Retrieve range of elements
+  - [x] LRANGE `LRANGE key start stop`. Retrieve range of elements
   - [ ] LLEN `LLEN key`. Return the length
   - [ ] LINDEX `LINDEX key index`. Return an item of an index.
   - [ ] LSET `LSET key index value`. Set an value to an index.

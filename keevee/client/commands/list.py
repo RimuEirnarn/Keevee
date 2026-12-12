@@ -20,3 +20,11 @@ class ListMixin(CommandMixin):
     def rpop(self, key: str):
         """Pop the last element"""
         return self.execute("RPOP", key)
+
+    def lgetall(self, key: str):
+        """Return all the elements of key"""
+        return self.execute("LGETALL", key)
+
+    def lrange(self, key: str, start: int, stop: int) -> tuple[Any, ...]:
+        """Return elements from start to end"""
+        return tuple(self.execute("LRANGE", key, start, stop))

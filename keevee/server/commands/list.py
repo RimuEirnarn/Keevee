@@ -4,7 +4,7 @@ from keevee.engine import operations
 from keevee.protocol.types import Frame
 from keevee.server.commands._registry import register
 from keevee.server.commands.common import unwrap_entry
-from keevee.server.utils import Status, to_status
+from keevee.server.utils import Status, cast, mcast, to_status
 from keevee.utils import is_error, is_ok
 
 
@@ -37,6 +37,18 @@ def rpop(key: str):
 @register("lgetall")
 def lgetall(key: str):
     res = operations.lgetall(key)
+    if is_error(res):
+        return to_status(res)
+    return res.unwrap()
+
+
+@register("lrange")
+def lrange(key: str, start: str, stop: str):
+    res = mcast(int, (start, stop))
+    if res.is_error():
+        return to_status(res)
+    x, y = res.unwrap()
+    res = operations.lrange(key, x, y)
     if is_error(res):
         return to_status(res)
     return res.unwrap()

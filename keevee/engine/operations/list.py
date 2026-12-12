@@ -88,3 +88,12 @@ def lgetall(key: str):
     if is_error(result):
         return result
     return Ok(result.unwrap())
+
+
+@atomic
+def lrange(key: str, start: int, stop: int):
+    result = retrieve_array(key)
+    if is_error(result):
+        return result
+    data = result.unwrap()
+    return Ok(data[start:stop])
