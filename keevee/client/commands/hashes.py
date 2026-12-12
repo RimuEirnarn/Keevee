@@ -7,7 +7,7 @@ from keevee.client.types import CommandMixin
 class HashesMixin(CommandMixin):
     def hset(self, key: str, field: str, *values: Any):
         """Set a field to a hash"""
-        self.execute("HSET", key, field, mcast(values))
+        self.execute("HSET", key, field, *mcast(values))
 
     def hget(self, key: str, field: str):
         """Get a value of a field of a hash key"""
