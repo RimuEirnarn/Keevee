@@ -1,3 +1,5 @@
+"""Track todolist"""
+
 import argparse
 import os
 import re
@@ -153,11 +155,17 @@ def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("file", nargs="?", default="todo.md")
-    parser.add_argument("--depth", type=int, default=None)
-    parser.add_argument("--pending", action="store_true")
-    parser.add_argument("--watch", action="store_true")
-    parser.add_argument("--no-color", action="store_true")
+    parser.add_argument(
+        "file", nargs="?", default="todo.md", help="File to the todolist"
+    )
+    parser.add_argument("--depth", type=int, default=None, help="The depth of subtasks")
+    parser.add_argument(
+        "--pending", action="store_true", help="Hide fully completed branches"
+    )
+    parser.add_argument(
+        "--watch", action="store_true", help="Re-render whenever the file changes"
+    )
+    parser.add_argument("--no-color", action="store_true", help="Return with no color")
     args = parser.parse_args()
 
     style = Style(
