@@ -1,0 +1,13 @@
+from typing import Any
+
+from keevee.engine import operations
+from keevee.protocol.types import Frame
+from keevee.server.commands._registry import register
+from keevee.server.commands.common import unwrap_entry
+from keevee.server.utils import Status, to_status
+from keevee.utils import is_error
+
+
+@register("lpush")
+def lpush(key: str, *values: Any):
+    return to_status(operations.lpush(key, *values))
