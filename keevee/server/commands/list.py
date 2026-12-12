@@ -60,3 +60,14 @@ def llen(key: str):
     if is_error(res):
         return to_status(res)
     return res.unwrap()
+
+
+@register("lindex")
+def lindex(key: str, index: str):
+    res = cast(int, index)
+    if is_error(res):
+        return to_status(res)
+    ret = operations.lindex(key, res.unwrap())
+    if is_error(ret):
+        return to_status(res)
+    return unwrap_entry(ret)

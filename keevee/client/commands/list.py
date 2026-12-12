@@ -32,3 +32,7 @@ class ListMixin(CommandMixin):
     def llen(self, key: str):
         """Return the length of the list"""
         return self.execute("LLEN", key)
+
+    def lindex(self, key: str, index: int):
+        """Return a value based on the index"""
+        return self.execute("LINDEX", key, index)

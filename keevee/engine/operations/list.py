@@ -106,3 +106,15 @@ def llen(key: str):
         return result
     data = result.unwrap()
     return Ok(len(data))
+
+
+@atomic
+def lindex(key: str, index: int) -> Result[Entry, ValueError | TypeError | IndexError]:
+    result = retrieve_array(key)
+    if is_error(result):
+        return result  # type: ignore
+    data = result.unwrap()
+    try:
+        return Ok(data[index])
+    except IndexError as e:
+        return Error(e)
