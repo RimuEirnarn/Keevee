@@ -4,10 +4,12 @@ from keevee.client.types import CommandMixin
 from keevee.error import KeeveeError
 from keevee.protocol.types import Blob
 
+
 def cast(val: Any):
     if isinstance(val, bytes):
         return Blob(val)
     return val
+
 
 class DataMixin(CommandMixin):
     def set(self, name: str, value: str | int | float | Blob | bytes):
@@ -31,7 +33,7 @@ class DataMixin(CommandMixin):
         """Return the values associated with the specified keys in request order. Preserve the server response for keys that do not exist."""
         x = self.execute("MGET", *names)
         return x  # type: ignore
-    
+
     def mgettype(self, *names) -> list[str]:
         """Return the data types associated with the specified keys in request order. Preserve the server response for keys that do not exist."""
         x = self.execute("MGETTYPE", *names)
@@ -62,7 +64,7 @@ class DataMixin(CommandMixin):
     def incr(self, key: str):
         """Increment the integer value stored at the specified key by one."""
         self.execute("INCR", key)
-    
+
     def decr(self, key: str):
         """Decrement the integer value stored at the specified key by one."""
         self.execute("DECR", key)

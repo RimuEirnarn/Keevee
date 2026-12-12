@@ -5,11 +5,14 @@ from keevee.client.connection import Connection
 db = Connection("127.0.0.1", 6371)
 REPEAT = 1_000_000
 
+
 def write():
     db.set("data:1", "1")
 
+
 def read():
     db.get("data:1")
+
 
 print("Benchmark: write")
 total_write = timeit(write, number=REPEAT)

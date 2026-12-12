@@ -1,15 +1,16 @@
 from io import BufferedIOBase
 from shlex import split
-from typing import Any, Literal, TypeGuard
+from typing import TypeGuard
 
 from keevee.engine.store import Entry
 from keevee.error import KeeveeError, ProtocolError
 from keevee.protocol import MAX_SIZE
 from keevee.protocol.types import Frame, NotFound, type_casting
 
+
 def parse_bulk_query(data: list[bytes]) -> list[tuple[str, int]]:
     """Bulk query
-    
+
     Example:
         > $string:5,none:0,integer:4"""
     x: list[tuple[str, int]] = []
@@ -17,21 +18,25 @@ def parse_bulk_query(data: list[bytes]) -> list[tuple[str, int]]:
         val = val.decode()
         if not ":" in val:
             raise ProtocolError("Cannot parse without type and length declaration")
-        typeof, size = val.split(':')
+        typeof, size = val.split(":")
         x.append((typeof, int(size)))
     return x
 
+
 def array_all_string(data) -> TypeGuard[list[str | bytes]]:
     return all(isinstance(x, (str, bytes)) for x in data)
+
 
 def _parse_length(entry: Entry):
     if entry.kind in ("string", "blob"):
         return len(entry.value)
     return len(str(entry.value))
 
+
 def bind(entry: Entry):
     length = _parse_length(entry)
     return f"{entry.kind}:{length}"
+
 
 def stringify(data: str | bytes | int | float):
     if isinstance(data, str):
@@ -40,39 +45,47 @@ def stringify(data: str | bytes | int | float):
         return str(data).encode()
     return data
 
+
 def bind_bulk_response(data: list[Entry | object] | list[str | bytes]):
     if array_all_string(data):
-        return b"$" + b",".join(tuple(x if isinstance(x, bytes) else x.encode() for x in data)), b""
-    x = b'$'
+        return (
+            b"$"
+            + b",".join(tuple(x if isinstance(x, bytes) else x.encode() for x in data)),
+            b"",
+        )
+    x = b"$"
     y = b""
     for z in data:
         if z is NotFound:
             x += b"none:0,"
             continue
-        x += f"{bind(z)},".encode() # type: ignore
-        y += stringify(z.value) # type: ignore
+        x += f"{bind(z)},".encode()  # type: ignore
+        y += stringify(z.value)  # type: ignore
     return x[:-1], y
 
+
 def bind_frame(frame: Frame):
-    if frame.typeof == 'none':
+    if frame.typeof == "none":
         header = f"*{len(frame)}".encode()
     else:
-        header = f'*{frame.typeof}:{len(frame)}'.encode()
+        header = f"*{frame.typeof}:{len(frame)}".encode()
     payload = b""
     for data in frame:
         payload += f"${len(data)}\r\n{data}".encode()
-    return header + b'\r\n' + payload
+    return header + b"\r\n" + payload
+
 
 def bind_map(mapped: dict[str, Entry]):
-    header = b''
-    payload = b''
+    header = b""
+    payload = b""
     for key, value in mapped.items():
         klen = len(key)
         vlen = _parse_length(value)
         kind = value.kind
         header += f"{kind}:{klen}:{vlen},".encode()
-        payload += key.encode() + stringify(value.value) + b'\r\n'
-    return b"%" + header[:-1] + b'\r\n' + payload
+        payload += key.encode() + stringify(value.value) + b"\r\n"
+    return b"%" + header[:-1] + b"\r\n" + payload
+
 
 class ProtocolReader:
     def __init__(self, stream: BufferedIOBase):
@@ -118,7 +131,7 @@ class ProtocolReader:
         if prefix == b"#":
             return float(payload)
 
-        if prefix == b'*':
+        if prefix == b"*":
             typeof = "blob"
             if b":" in payload:
                 typeof, length = payload.split(b":", 1)
@@ -130,7 +143,7 @@ class ProtocolReader:
             for _ in range(length):
                 subprefix = self.read_exactly(1)
                 key = self.read_line()
-                if subprefix != b'$':
+                if subprefix != b"$":
                     raise ProtocolError("Invalid prefix found!")
                 sublength = int(key)
                 subdata = type_casting(self.read_exactly(sublength), typeof)
@@ -140,22 +153,22 @@ class ProtocolReader:
         if prefix == b"%":
             # %string:4:4,integer:5:3,float:5:6\r\nnamerimu\r\nlevel100\r\nscore100.56\r\n
             xmap: dict[str, bytes | str | int | float] = {}
-            subprefixes = payload.split(b',')
+            subprefixes = payload.split(b",")
             for subprefix in subprefixes:
                 # NOTE: Example string:4:2
-                kind, klen, vlen = subprefix.split(b':', 2)
+                kind, klen, vlen = subprefix.split(b":", 2)
                 kind = kind.decode()
                 klen = int(klen)
                 vlen = int(vlen)
                 key = self.read_exactly(klen)
                 value = self.read_exactly(vlen)
                 xmap[key.decode()] = type_casting(value, kind)
-                if self.read_exactly(2) != b'\r\n':
+                if self.read_exactly(2) != b"\r\n":
                     raise ConnectionError("Invalid bulk terminator")
             return xmap
 
         if prefix == b"$":
-            array = payload.split(b',')
+            array = payload.split(b",")
             xdata = []
             if b":" in payload:
                 # uses: string:5,...
@@ -167,7 +180,7 @@ class ProtocolReader:
                         raise ConnectionError("Invalid bulk length")
                     server_payload = self.read_exactly(size)
                     xdata.append(type_casting(server_payload, typeof))
-                if self.read_exactly(2) != b'\r\n':
+                if self.read_exactly(2) != b"\r\n":
                     raise ConnectionError("Invalid bulk terminator")
                 if len(xdata) == 1:
                     return xdata[0]
@@ -197,7 +210,7 @@ class ProtocolReader:
         if not line.endswith(b"\r\n"):
             raise ProtocolError("Invalid header")
 
-        xline = line[:-2].decode('utf-8')
+        xline = line[:-2].decode("utf-8")
         return xline, split(xline)
 
     def read_blob(self, length: int) -> bytes:

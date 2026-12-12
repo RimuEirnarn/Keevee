@@ -1,18 +1,19 @@
 from keevee.client.types import CommandMixin
 
+
 class KeysMixin(CommandMixin):
     def delete(self, *keys: str):
         """Delete the specified keys and return True when the server response is equal to 'ok'."""
-        return self.execute("DELETE", *keys) == 'ok'
+        return self.execute("DELETE", *keys) == "ok"
 
     def exists(self, *keys: str):
         """Check whether all specified keys exist and return True when the server response equals the number of requested keys."""
         ret = self.execute("EXISTS", *keys)
         return ret == len(keys)
-    
+
     def keys(self) -> tuple[str]:
         """Return the names of the keys in the database as a tuple of decoded strings."""
-        data =  self.execute("KEYS")
+        data = self.execute("KEYS")
         assert isinstance(data, list)
         return tuple(key.decode() for key in data)
 

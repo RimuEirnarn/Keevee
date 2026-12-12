@@ -73,13 +73,15 @@ def test_expiration(db: Connection) -> None:
     with suppress(KeeveeError):
         db.get("data:e5")
 
+
 def test_expiration_stage2(db: Connection):
     db.set("data:5", "valid for 250ms")
     db.pexpire("data:5", 250)
     assert db.get("data:5")
     sleep(0.25)
     with suppress(KeeveeError):
-        db.get('data:5')
+        db.get("data:5")
+
 
 def test_expiration_stage3(db: Connection):
     db.set("data:5", "valid for <this time>")
@@ -90,8 +92,9 @@ def test_expiration_stage3(db: Connection):
     with suppress(KeeveeError):
         db.get("data:5")
 
+
 def test_ttl(db: Connection):
-    db.set('data:6', "valid for 3 hours")
+    db.set("data:6", "valid for 3 hours")
     db.expire("data:6", 3600 * 3)
     timer = datetime.fromtimestamp(db.ttl("data:6"))
     timerms = db.pttl("data:6")
@@ -101,11 +104,13 @@ def test_ttl(db: Connection):
     print(f"Persistent: ", db.ttl("data:6"))
     db.expire("data:6", 3600 * 3)
 
+
 def test_diagnostics(db: Connection):
     print(db.info())
     print(db.info("keyspace"))
     print(db.clientid())
     print(db.client_list())
+
 
 def test_ping(db: Connection) -> None:
     start = perf_counter()
@@ -118,16 +123,18 @@ def test_ping(db: Connection) -> None:
         f"{client_end - start:.6f}s (client)"
     )
 
+
 def test_hashes(db: Connection):
     db.hset("user", "name", "Rimu Aerisya")
     db.hset("user", "level", 100)
     db.hset("user", "rank", "T0")
     db.hset("user", "score", 95.150)
-    db.hset("user", "id", b'\r\n')
+    db.hset("user", "id", b"\r\n")
     print("Name:", db.hget("user", "name"))
-    print("Name & Level:",db.hmget('user', "name", 'level'))
-    print("Rank in user?", db.hexists('user', 'rank'))
-    print('user', db.hgetall('user'))
+    print("Name & Level:", db.hmget("user", "name", "level"))
+    print("Rank in user?", db.hexists("user", "rank"))
+    print("user", db.hgetall("user"))
+
 
 def main() -> None:
     db = Connection(HOST, PORT)

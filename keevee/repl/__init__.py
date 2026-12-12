@@ -9,13 +9,14 @@ except ImportError:
     pass
 
 import keevee
-from keevee.error import KeeveeError
 from keevee.client.connection import Connection
+from keevee.error import KeeveeError
 from keevee.repl.helpdesk import print_query
 
 __version__ = "0.0.1"
 
 REPL_COMMANDS = ("exit", "quit", "help", "clear", "history", "reconnect")
+
 
 class ReturnEnum(IntEnum):
     EXIT = -1
@@ -35,7 +36,7 @@ def reconnect(host: str, port: int, db: Connection | None = None) -> Connection:
     if db is not None:
         try:
             db.close()
-        except (ConnectionError, OSError):
+        except ConnectionError, OSError:
             pass
     return setup(host, port)
 
@@ -54,11 +55,15 @@ def format_result(result: Any) -> str:
     if isinstance(result, (list, tuple)):
         if not result:
             return "(empty list)"
-        return "\n".join(f"{index}) {format_result(item)}" for index, item in enumerate(result, 1))
+        return "\n".join(
+            f"{index}) {format_result(item)}" for index, item in enumerate(result, 1)
+        )
     if isinstance(result, dict):
         if not result:
             return "(empty map)"
-        return '\n'.join(f"{key} -> {format_result(value)}" for key, value in result.items())
+        return "\n".join(
+            f"{key} -> {format_result(value)}" for key, value in result.items()
+        )
     return str(result)
 
 
@@ -77,9 +82,10 @@ def print_help(*args: str) -> None:
 
 
 def clear_screen() -> None:
-    from os import system, name
+    from os import name, system
 
     system("cls" if name == "nt" else "clear")
+
 
 def dispatch_repl_command(command: str, args: list[str], history: list[str]):
     if command in ("exit", "quit"):
@@ -163,8 +169,10 @@ def repl(host: str, port: int) -> None:
             except (BrokenPipeError, ConnectionError, OSError) as exc:
                 db = None
                 print(f"ERR: connection failed: {exc}")
-            
-            if command.lower() == "shutdown": # NOTE: I think adding this special command is enough
+
+            if (
+                command.lower() == "shutdown"
+            ):  # NOTE: I think adding this special command is enough
                 break
 
     except (KeeveeError, ConnectionError, OSError) as exc:
@@ -175,12 +183,20 @@ def repl(host: str, port: int) -> None:
         if db is not None:
             db.close()
 
+
 def parse_args(argv: Iterable[str] | None = None) -> Any:
     parser = ArgumentParser("KeeveeREPL", description="REPL for Keevee")
-    parser.add_argument("-H", "--host", default="127.0.0.1", help="Keevee server hostname")
-    parser.add_argument("-p", "--port", default=6371, type=int, help="Keevee server port")
-    parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {keevee.__version__}")
+    parser.add_argument(
+        "-H", "--host", default="127.0.0.1", help="Keevee server hostname"
+    )
+    parser.add_argument(
+        "-p", "--port", default=6371, type=int, help="Keevee server port"
+    )
+    parser.add_argument(
+        "-v", "--version", action="version", version=f"%(prog)s {keevee.__version__}"
+    )
     return parser.parse_args(argv)
+
 
 def repl_cli():
     args = parse_args()

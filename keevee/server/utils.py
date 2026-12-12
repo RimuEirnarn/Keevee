@@ -1,16 +1,19 @@
-from time import time
-from typing import Any, Callable, Literal, TYPE_CHECKING, Sequence
 from dataclasses import dataclass, field
+from time import time
+from typing import TYPE_CHECKING, Any, Callable, Literal, Sequence
 
 from keevee.engine.store import Entry
 from keevee.utils import Error, Ok, Result, is_ok
 
 if TYPE_CHECKING:
     from keevee.server import KeeveeHandler
+
+
 @dataclass(frozen=True, slots=True)
 class Status:
-    kind: Literal['error', 'ok']
+    kind: Literal["error", "ok"]
     message: str
+
 
 @dataclass(slots=True)
 class ServerStats:
@@ -18,14 +21,17 @@ class ServerStats:
     total_connections_received: int = 0
     total_commands_processed: int = 0
 
+
 @dataclass(slots=True)
 class ClientRegistry:
     clients: dict[int, "KeeveeHandler"] = field(default_factory=dict)
 
+
 def to_status(res: Result[Any, Any]):
     if is_ok(res):
-        return Status('ok', str(res.unwrap()))
+        return Status("ok", str(res.unwrap()))
     return Status("error", str(res.unwrap_error()))
+
 
 def cast[T](type_: Callable[[Any], T], value: Any) -> Result[T, ValueError | TypeError]:
     try:
@@ -33,5 +39,8 @@ def cast[T](type_: Callable[[Any], T], value: Any) -> Result[T, ValueError | Typ
     except (ValueError, TypeError) as e:
         return Error(e)
 
+
 type Map = dict[str, Entry]
-type Response = Status | int | float | str | list[str] | list[bytes] | tuple[str, ...] | tuple[bytes, ...] | Entry | Sequence[Entry] | list[Entry | object] | Map | None
+type Response = Status | int | float | str | list[str] | list[bytes] | tuple[
+    str, ...
+] | tuple[bytes, ...] | Entry | Sequence[Entry] | list[Entry | object] | Map | None

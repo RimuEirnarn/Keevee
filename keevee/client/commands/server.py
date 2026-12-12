@@ -21,7 +21,7 @@ class ServerMixin(CommandMixin):
     def server_info(self) -> str:
         """Return the server information response as a string."""
         return self.execute("SERVERINFO")
-    
+
     def server_time(self):
         """Return the server time converted to a floating-point value."""
         return float(self.execute("TIME"))
@@ -33,7 +33,7 @@ class ServerMixin(CommandMixin):
     def clientid(self):
         """Return the identifier reported by the server for the current client connection."""
         return self.execute("CLIENT", "ID")
-    
+
     def client_list(self):
         """Return the client list response reported by the server."""
         return self.execute("CLIENT", "LIST")

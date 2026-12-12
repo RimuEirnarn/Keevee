@@ -1,4 +1,5 @@
 """Not to be confused with hash(), it's just a field-value type"""
+
 from typing import Any
 
 from keevee.engine.basic import Entry, kind_casting
@@ -10,6 +11,7 @@ from keevee.utils import Error, Ok, Result, is_error
 type Hash = dict[str, Entry]
 default_entry = Entry("none", None)
 
+
 def retrieve_hash(key: str) -> Result[Hash, ValueError | TypeError]:
     entry = store.fetch_live(key)
 
@@ -20,6 +22,7 @@ def retrieve_hash(key: str) -> Result[Hash, ValueError | TypeError]:
         return Error(TypeError("Invalid type"))
 
     return Ok(entry.value)
+
 
 @atomic
 def hset(key: str, field: str, value: Any) -> Result[str, ValueError]:
@@ -35,6 +38,7 @@ def hset(key: str, field: str, value: Any) -> Result[str, ValueError]:
     data[field] = Entry(*kind_casting(value))
     return Ok("set")
 
+
 @atomic
 def hget(key: str, field: str) -> Result[Entry, ValueError | TypeError]:
     result = retrieve_hash(key)
@@ -46,6 +50,7 @@ def hget(key: str, field: str) -> Result[Entry, ValueError | TypeError]:
         return Error(ValueError("Field not found"))
     return Ok(past[field])
 
+
 @atomic
 def hmget(key: str, *fields: str):
     result = retrieve_hash(key)
@@ -54,6 +59,7 @@ def hmget(key: str, *fields: str):
     data: Hash = result.unwrap()
     return Ok([data.get(field, NotFound) for field in fields])
 
+
 @atomic
 def hgetall(key: str):
     result = retrieve_hash(key)
@@ -61,6 +67,7 @@ def hgetall(key: str):
         return result
     past = result.unwrap()
     return Ok(past)
+
 
 @atomic
 def hdel(key: str, field: str):
@@ -75,6 +82,7 @@ def hdel(key: str, field: str):
         store.remove(key)
     return Ok("ok")
 
+
 @atomic
 def hexists(key: str, field: str):
     result = retrieve_hash(key)
@@ -82,6 +90,7 @@ def hexists(key: str, field: str):
         return result
     past = result.unwrap()
     return Ok("exists" if field in past else "not found")
+
 
 @atomic
 def hkeys(key: str):
@@ -91,6 +100,7 @@ def hkeys(key: str):
     past = result.unwrap()
     return Ok(tuple(past.keys()))
 
+
 @atomic
 def hvals(key: str):
     result = retrieve_hash(key)
@@ -98,6 +108,7 @@ def hvals(key: str):
         return result
     past = result.unwrap()
     return Ok(tuple(past.values()))
+
 
 @atomic
 def hlen(key: str):
@@ -107,6 +118,7 @@ def hlen(key: str):
     past = result.unwrap()
     return Ok(len(past))
 
+
 @atomic
 def hincrby(key: str, field: str, value: int):
     result = retrieve_hash(key)
@@ -115,6 +127,6 @@ def hincrby(key: str, field: str, value: int):
     past = result.unwrap()
     if past.get(field, default_entry).kind != "integer":
         return Error(TypeError("Type must be integer"))
-    x: Entry = past.get(field) # type: ignore
+    x: Entry = past.get(field)  # type: ignore
     x.value += value
     return Ok("set")

@@ -8,9 +8,9 @@ def read_request(reader: ProtocolReader):
     base, tokens = reader.read_header()
     if not tokens:
         raise ProtocolError("Empty request")
-    
+
     request: list[Any] = []
-    
+
     for token in tokens:
         if token.startswith("$"):
             try:

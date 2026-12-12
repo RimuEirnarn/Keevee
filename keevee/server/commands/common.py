@@ -6,7 +6,7 @@ def unwrap_entry(xdata: Entry):
         return xdata.value
     if xdata.kind == "float":
         return xdata.value
-    if xdata.kind == 'blob':
+    if xdata.kind == "blob":
         assert isinstance(xdata.value, bytes)
         return [xdata]
     return [xdata]

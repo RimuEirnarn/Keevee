@@ -6,11 +6,12 @@ from keevee.engine.store import store
 from keevee.protocol.types import NotFound
 from keevee.utils import Error, Ok, Result
 
+
 @atomic
 def _incr(key: str, value: int):
     if not isinstance(value, int):
         kind, xval = kind_casting(value)
-        if kind != 'integer':
+        if kind != "integer":
             return Error(ValueError("Value must be integer"))
     else:
         xval = value
@@ -22,16 +23,24 @@ def _incr(key: str, value: int):
     past.value += xval
     return Ok("OK")
 
+
 @atomic
 def setval(key: str, value: Any):
     store.put(key, Entry(*kind_casting(value)))
     return Ok("ok")
 
+
 @atomic
 def settyped(key: str, typed: str, value: Any):
     typev, xval = kind_casting(value)
-    if not typev == typed and not typev == "string" and typev not in ('integer', "float"):
-        return Error(ValueError(f"Type for {key} is invalid, asked for {typed}, got {typev}"))
+    if (
+        not typev == typed
+        and not typev == "string"
+        and typev not in ("integer", "float")
+    ):
+        return Error(
+            ValueError(f"Type for {key} is invalid, asked for {typed}, got {typev}")
+        )
     try:
         assert typed in ("string", "blob", "integer", "float")
     except AssertionError as e:
@@ -39,14 +48,16 @@ def settyped(key: str, typed: str, value: Any):
     store.put(key, entry=Entry(typed, xval))
     return Ok("ok")
 
+
 def mset(*pairs: Any):
     if len(pairs) % 2 != 0:
         return Error(ValueError("Pairs must come in even length"))
     with store.atomic():
         for index in range(0, len(pairs), 2):
-            key, value = pairs[index:index+2]
+            key, value = pairs[index : index + 2]
             store.put(key, Entry(*kind_casting(value)))
     return Ok("ok")
+
 
 @atomic
 def get(key: str) -> Result[Entry, ValueError | TypeError]:
@@ -56,6 +67,7 @@ def get(key: str) -> Result[Entry, ValueError | TypeError]:
     if data.kind not in DEFAULT_KIND:
         return Error(TypeError("Invalid type is fetched"))
     return Ok(data)
+
 
 @atomic
 def mget(*keys: str):
@@ -68,10 +80,12 @@ def mget(*keys: str):
         x.append(data)
     return Ok(x)
 
+
 @atomic
 def mgettype(*keys: str):
     x = [store.fetch_live(key, Entry("none", "")).kind for key in keys]
     return Ok(x)
+
 
 @atomic
 def setnx(key: str, value: Any):
@@ -79,6 +93,7 @@ def setnx(key: str, value: Any):
         return Error(NameError("exists"))
     store.put(key, Entry(*kind_casting(value)))
     return Ok("set")
+
 
 @atomic
 def getset(key: Any, value: Any) -> Result[Entry | None, TypeError]:
@@ -91,6 +106,7 @@ def getset(key: Any, value: Any) -> Result[Entry | None, TypeError]:
     store.put(key, Entry(*kind_casting(value)))
     return Ok(past)
 
+
 @atomic
 def append(key: str, value: str | bytes) -> Result[str, ValueError]:
     past = store.fetch_live(key, None)
@@ -101,26 +117,31 @@ def append(key: str, value: str | bytes) -> Result[str, ValueError]:
     if past.kind == "string" and isinstance(value, str):
         past.value += value
         return Ok("OK")
-    if past.kind == 'string' and isinstance(value, bytes):
+    if past.kind == "string" and isinstance(value, bytes):
         return Error(ValueError(f"Cannot append on string with blob"))
     past.value += value if isinstance(value, bytes) else value.encode()
     return Ok("OK")
 
+
 def incr(key: str):
     return _incr(key, 1)
+
 
 def decr(key: str):
     return _incr(key, -1)
 
+
 def incrby(key: str, value: int):
     return _incr(key, value)
 
+
 def decrby(key: str, value: str):
-    if value[0] == '-':
+    if value[0] == "-":
         value = value[1:]
     else:
-        value = "-"+value
+        value = "-" + value
     return _incr(key, int(value))
+
 
 @atomic
 def strlen(key: str):

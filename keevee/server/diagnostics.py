@@ -1,8 +1,9 @@
-import os
-import sys
 import ctypes
+import os
 import platform
+import sys
 from typing import TypedDict
+
 
 class MemoryUsage(TypedDict):
     rss: float
@@ -11,6 +12,7 @@ class MemoryUsage(TypedDict):
     peak_vms: float
     page_faults: int
     vmmap: int
+
 
 def get_memory_usage() -> MemoryUsage:
     """Get current process memory usage in bytes."""
@@ -42,15 +44,13 @@ def get_memory_usage() -> MemoryUsage:
         kernel32.GetCurrentProcess.restype = wintypes.HANDLE
         psapi.GetProcessMemoryInfo.argtypes = [
             wintypes.HANDLE,
-            ctypes.POINTER(PROCESS_MEMORY_COUNTERS), # type: ignore
-            wintypes.DWORD
+            ctypes.POINTER(PROCESS_MEMORY_COUNTERS),  # type: ignore
+            wintypes.DWORD,
         ]
         psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
 
         if not psapi.GetProcessMemoryInfo(
-            kernel32.GetCurrentProcess(),
-            ctypes.byref(counters),
-            counters.cb
+            kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb
         ):
             raise ctypes.WinError(ctypes.get_last_error())
 
@@ -82,14 +82,14 @@ def get_memory_usage() -> MemoryUsage:
         }
 
     elif sys.platform == "darwin":
-        import subprocess
         import json
+        import subprocess
 
         result = subprocess.run(
             ["vmmap", "-summary", str(os.getpid())],
             capture_output=True,
             text=True,
-            check=True
+            check=True,
         )
 
         # macOS vmmap output is textual and requires
@@ -100,13 +100,11 @@ def get_memory_usage() -> MemoryUsage:
             "vms": 0,
             "peak_rss": 0,
             "peak_vms": 0,
-            "page_faults": 0
+            "page_faults": 0,
         }
 
     else:
-        raise NotImplementedError(
-            f"Unsupported platform: {sys.platform}"
-        )
+        raise NotImplementedError(f"Unsupported platform: {sys.platform}")
 
 
 def format_bytes(size):

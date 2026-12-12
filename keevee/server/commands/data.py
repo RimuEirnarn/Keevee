@@ -6,16 +6,18 @@ from keevee.server.commands.common import unwrap_entry
 from keevee.server.utils import Status, cast, to_status
 from keevee.utils import Error, is_error
 
+
 @register("set")
 def make_set(name: str, value: str):
     operations.setval(name, value)
-    return Status('ok', 'ok')
+    return Status("ok", "ok")
+
 
 @register("get")
 def make_get(name: str):
     data = operations.get(name)
     if is_error(data):
-        return Status('error', str(data.unwrap_error()))
+        return Status("error", str(data.unwrap_error()))
     xdata = data.unwrap()
     return unwrap_entry(xdata)
 
@@ -25,58 +27,69 @@ def make_settyped(name: str, typeof: str, value: Any):
     res = operations.settyped(name, typeof, value)
     return to_status(res)
 
+
 @register("mset")
 def make_mset(*pairs: str):
     res = operations.mset(*pairs)
     return to_status(res)
+
 
 @register("mget")
 def make_mget(*keys: str):
     res = operations.mget(*keys).unwrap()
     return res
 
+
 @register("mgettype")
 def make_mgettype(*keys: str):
     res = operations.mgettype(*keys).unwrap()
     return res
+
 
 @register("setnx")
 def make_setnx(key: str, value: str):
     res = operations.setnx(key, value)
     return to_status(res)
 
+
 @register("getset")
 def make_getset(key: str, value: str):
     res = operations.getset(key, value).unwrap()
     return None if not res else [res]
+
 
 @register("append")
 def make_append(key: str, value: str):
     res = operations.append(key, value)
     return to_status(res)
 
-@register('incr')
+
+@register("incr")
 def make_incr(key: str):
     return to_status(operations.incr(key))
 
-@register('decr')
+
+@register("decr")
 def make_decr(key: str):
     return to_status(operations.decr(key))
 
-@register('incrby')
+
+@register("incrby")
 def make_incrby(key: str, value: str):
     rnum = cast(int, value)
     if is_error(rnum):
         return to_status(rnum)
     return to_status(operations.incrby(key, rnum.unwrap()))
 
-@register('decrby')
+
+@register("decrby")
 def make_decrby(key: str, value: str):
     try:
         return to_status(operations.decrby(key, value))
     except (ValueError, TypeError) as e:
         return to_status(Error(e))
 
-@register('strlen')
+
+@register("strlen")
 def make_strlen(key: str):
     return to_status(operations.strlen(key))

@@ -4,10 +4,12 @@ from keevee.client.types import CommandMixin
 from keevee.error import KeeveeError
 from keevee.protocol.types import Blob
 
+
 def cast(val: Any):
     if isinstance(val, bytes):
         return Blob(val)
     return val
+
 
 class HashesMixin(CommandMixin):
     def hset(self, key: str, field: str, value: Any):
@@ -17,14 +19,14 @@ class HashesMixin(CommandMixin):
     def hget(self, key: str, field: str):
         """Get a value of a field of a hash key"""
         return self.execute("HGET", key, field)
-    
+
     def hmget(self, key: str, *fields: str) -> list[Any]:
         """Get values of fields of a hash key"""
         a = self.execute("HMGET", key, *fields)
         if not isinstance(a, list):
             return [a]
         return a
-    
+
     def hgetall(self, key: str) -> dict[str, Any]:
         """Return all values of a hash key"""
         return self.execute("HGETALL", key)
@@ -32,11 +34,11 @@ class HashesMixin(CommandMixin):
     def hdel(self, key: str, field: str) -> bool:
         """Remove a field from a hash key"""
         return self.execute("HDEL", key, field) == "ok"
-    
+
     def hexists(self, key: str, field: str) -> bool:
         """Check whether a field from a hash key exists"""
         return self.execute("HEXISTS", key, field) == "exists"
-    
+
     def hkeys(self, key: str):
         """Return keys of a hash"""
         return tuple(a.decode() for a in self.execute("HKEYS", key))

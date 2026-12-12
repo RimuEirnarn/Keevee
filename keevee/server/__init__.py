@@ -1,25 +1,34 @@
-from argparse import ArgumentParser
-from contextvars import Token
-from os import getpid, urandom
-from binascii import b2a_hex
+import logging
 import os
 import socketserver
-import logging
 import sys
-from subprocess import Popen
+from argparse import ArgumentParser
+from binascii import b2a_hex
+from contextvars import Token
+from os import getpid, urandom
 from pathlib import Path
+from subprocess import Popen
 from threading import RLock, Thread
-from time import time, sleep
+from time import sleep, time
 from typing import Any, Iterable
 
 import keevee
 from keevee.error import ProtocolError
-from keevee.protocol.reader import ProtocolReader, bind_bulk_response, bind_frame, bind_map
+from keevee.protocol.reader import (
+    ProtocolReader,
+    bind_bulk_response,
+    bind_frame,
+    bind_map,
+)
 from keevee.protocol.request import read_request
 from keevee.protocol.types import Frame
 from keevee.server.commands._registry import REGISTRY
-from keevee.server.utils import Status, ClientRegistry, ServerStats
-from keevee.server.context import ClientContext, set_current_client, reset_current_client
+from keevee.server.context import (
+    ClientContext,
+    reset_current_client,
+    set_current_client,
+)
+from keevee.server.utils import ClientRegistry, ServerStats, Status
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 6371
@@ -29,25 +38,31 @@ _server: KeeveeServer | None = None
 
 def configure_logging(level: int = logging.INFO) -> None:
     handler = logging.StreamHandler()
-    handler.setFormatter(logging.Formatter(
-        fmt="%(asctime)s %(levelname)s [%(name)s] %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S",
-    ))
+    handler.setFormatter(
+        logging.Formatter(
+            fmt="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
+        )
+    )
 
     LOGGER.setLevel(level)
     LOGGER.addHandler(handler)
     LOGGER.propagate = False
+
 
 def get_server() -> KeeveeServer:
     if not _server:
         raise RuntimeError("Server was not started")
     return _server
 
+
 def serverlock():
     return get_server().lock
 
+
 def get_clients():
     return get_server().clients
+
 
 class KeeveeHandler(socketserver.StreamRequestHandler):
     peer: str
@@ -66,10 +81,7 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
             self.since = time()
             self.client_id = hash(self.peer + b2a_hex(urandom(8)).decode())
             self.context = ClientContext(
-                self.client_id,
-                self.client_address,
-                self.since,
-                self.since
+                self.client_id, self.client_address, self.since, self.since
             )
             self.token = set_current_client(self.context)
             server.clients.clients[self.client_id] = self
@@ -124,7 +136,7 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
                     self.request_number,
                     str(e),
                 )
-            except (ConnectionError, ConnectionResetError, BrokenPipeError):
+            except ConnectionError, ConnectionResetError, BrokenPipeError:
                 break
             except Exception as e:
                 LOGGER.exception(
@@ -143,7 +155,7 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
             try:
                 self.wfile.write(response)
                 self.wfile.flush()
-            except (ConnectionError, BrokenPipeError):
+            except ConnectionError, BrokenPipeError:
                 LOGGER.info("connection_write_failed peer=%s", self.peer)
                 break
 
@@ -181,28 +193,28 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
         if data is None:
             return b"_\r\n"
         if isinstance(data, Status):
-            if data.kind == 'error':
-                return f'-{data.message}\r\n'.encode()
-            return f'+{data.message}\r\n'.encode()
+            if data.kind == "error":
+                return f"-{data.message}\r\n".encode()
+            return f"+{data.message}\r\n".encode()
         if isinstance(data, int):
-            return f':{data}\r\n'.encode()
+            return f":{data}\r\n".encode()
         if isinstance(data, float):
-            return f'#{data}\r\n'.encode()
+            return f"#{data}\r\n".encode()
         if isinstance(data, Frame):
             return bind_frame(data)
         if isinstance(data, (list, tuple)):
-            header, payload_data = bind_bulk_response(data) # type: ignore
+            header, payload_data = bind_bulk_response(data)  # type: ignore
             assert isinstance(header, bytes)
             assert isinstance(payload_data, bytes)
             if payload_data:
-                response = header + b'\r\n' + payload_data + b'\r\n'
+                response = header + b"\r\n" + payload_data + b"\r\n"
             else:
-                response = header + b'\r\n'
+                response = header + b"\r\n"
             return response
         if isinstance(data, dict):
             response = bind_map(data)
             return response
-        return b'-UNKNOWN RESPONSE\r\n'
+        return b"-UNKNOWN RESPONSE\r\n"
 
 
 class KeeveeServer(socketserver.ThreadingTCPServer):
@@ -227,6 +239,7 @@ def start_server(
 ):
     """Start keevee server with default host and port (127.0.0.1:6371)."""
     import keevee.server.commands
+
     global _server
     configure_logging(log_level)
     LOGGER.info("server_start pid=%s host=%s port=%d dev=%s", getpid(), host, port, dev)
@@ -250,18 +263,44 @@ def start_server(
             server.stats.started_at = -1
             _server = None
 
+
 def parse_args(argv: Iterable[str] | None = None) -> Any:
     parser = ArgumentParser("Keevee Server", description="Keevee Server")
-    parser.add_argument("-H", "--host", default=DEFAULT_HOST, help="Keevee server hostname")
-    parser.add_argument("-p", "--port", default=DEFAULT_PORT, type=int, help="Keevee server port")
-    parser.add_argument("-d", "--dev", action="store_true", help="watch source files and restart when they change")
-    parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {keevee.__version__}")
-    parser.add_argument("-l", '--log', type=int, choices=(logging.DEBUG, logging.INFO, logging.WARNING, logging.ERROR, logging.CRITICAL), default=logging.INFO)
+    parser.add_argument(
+        "-H", "--host", default=DEFAULT_HOST, help="Keevee server hostname"
+    )
+    parser.add_argument(
+        "-p", "--port", default=DEFAULT_PORT, type=int, help="Keevee server port"
+    )
+    parser.add_argument(
+        "-d",
+        "--dev",
+        action="store_true",
+        help="watch source files and restart when they change",
+    )
+    parser.add_argument(
+        "-v", "--version", action="version", version=f"%(prog)s {keevee.__version__}"
+    )
+    parser.add_argument(
+        "-l",
+        "--log",
+        type=int,
+        choices=(
+            logging.DEBUG,
+            logging.INFO,
+            logging.WARNING,
+            logging.ERROR,
+            logging.CRITICAL,
+        ),
+        default=logging.INFO,
+    )
     return parser.parse_args(argv)
+
 
 def start_server_cli():
     args = parse_args()
     start_server(args.host, args.port, dev=args.dev, log_level=args.log)
+
 
 def source_fingerprint(root: Path | None = None) -> tuple[tuple[str, int, int], ...]:
     """Return a stable snapshot of Python source files below *root*."""
@@ -284,12 +323,19 @@ def source_fingerprint(root: Path | None = None) -> tuple[tuple[str, int, int], 
 
 def restart_for_source_change() -> None:
     """Restart the current server process and preserve its original arguments."""
-    LOGGER.info("source_changed restarting server exe=%s, argv=%s", sys.executable, repr([sys.executable, *sys.argv]))
+    LOGGER.info(
+        "source_changed restarting server exe=%s, argv=%s",
+        sys.executable,
+        repr([sys.executable, *sys.argv]),
+    )
     # os.execv(sys.executable, [sys.executable, *sys.argv])
     Popen([sys.executable, *sys.argv], executable=sys.executable, close_fds=True)
     os._exit(0)
 
-def watch_for_source_changes(root: Path | None = None, poll_interval: float = 1.0) -> None:
+
+def watch_for_source_changes(
+    root: Path | None = None, poll_interval: float = 1.0
+) -> None:
     """Watch Python source files and restart the process when they change."""
     snapshot = source_fingerprint(root)
     while True:
