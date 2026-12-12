@@ -250,3 +250,5 @@ def test_lists(db: Connection):
     assert db.lrange("onlines", 0, 2) == ("Eve", "Lilith")
     assert db.llen("onlines") == 3
     assert db.lindex("onlines", 1) == "Lilith"
+    assert db.lset("onlines", 0, "Stelle")
+    assert db.lindex("onlines", 0) == "Stelle"

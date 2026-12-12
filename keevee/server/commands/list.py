@@ -69,5 +69,14 @@ def lindex(key: str, index: str):
         return to_status(res)
     ret = operations.lindex(key, res.unwrap())
     if is_error(ret):
-        return to_status(res)
+        return to_status(ret)
     return unwrap_entry(ret)
+
+
+@register("lset")
+def lset(key: str, index: str, value: Any):
+    res = cast(int, index)
+    if is_error(res):
+        return to_status(res)
+    ret = operations.lset(key, res.unwrap(), value)
+    return to_status(ret)

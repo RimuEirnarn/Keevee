@@ -36,3 +36,7 @@ class ListMixin(CommandMixin):
     def lindex(self, key: str, index: int):
         """Return a value based on the index"""
         return self.execute("LINDEX", key, index)
+
+    def lset(self, key: str, index: int, value: Any):
+        """Sets a value by an index to key"""
+        return self.execute("LSET", key, index, value)

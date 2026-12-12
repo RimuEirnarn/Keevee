@@ -109,12 +109,27 @@ def llen(key: str):
 
 
 @atomic
-def lindex(key: str, index: int) -> Result[Entry, ValueError | TypeError | IndexError]:
+def lindex(key: str, index: int) -> Result[Entry, ValueError | TypeError]:
     result = retrieve_array(key)
     if is_error(result):
-        return result  # type: ignore
+        return result
     data = result.unwrap()
     try:
         return Ok(data[index])
-    except IndexError as e:
-        return Error(e)
+    except IndexError:
+        return Error(ValueError("Index out of range"))
+
+
+@atomic
+def lset(
+    key: str, index: int, value: Any
+) -> Result[Literal["set"], ValueError | TypeError]:
+    result = retrieve_array(key)
+    if is_error(result):
+        return result
+    data = result.unwrap()
+    try:
+        data[index] = Entry(*kind_casting(value))
+        return Ok("set")
+    except IndexError:
+        return Error(ValueError("Index out of range"))
