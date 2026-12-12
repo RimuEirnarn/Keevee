@@ -80,3 +80,12 @@ def lset(key: str, index: str, value: Any):
         return to_status(res)
     ret = operations.lset(key, res.unwrap(), value)
     return to_status(ret)
+
+
+@register("lrem")
+def lrem(key: str, count: str, value: Any):
+    res = cast(int, count)
+    if is_error(res):
+        return to_status(res)
+    ret = operations.lrem(key, res.unwrap(), value)
+    return to_status(ret)

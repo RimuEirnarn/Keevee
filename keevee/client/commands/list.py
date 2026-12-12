@@ -21,9 +21,9 @@ class ListMixin(CommandMixin):
         """Pop the last element"""
         return self.execute("RPOP", key)
 
-    def lgetall(self, key: str):
+    def lgetall(self, key: str) -> tuple[Any, ...]:
         """Return all the elements of key"""
-        return self.execute("LGETALL", key)
+        return tuple(self.execute("LGETALL", key))
 
     def lrange(self, key: str, start: int, stop: int) -> tuple[Any, ...]:
         """Return elements from start to end"""
@@ -40,3 +40,7 @@ class ListMixin(CommandMixin):
     def lset(self, key: str, index: int, value: Any):
         """Sets a value by an index to key"""
         return self.execute("LSET", key, index, value)
+
+    def lrem(self, key: str, count: int, value: Any):
+        """Removes n-th occurrences of value, for n = count"""
+        return self.execute("LREM", key, count, value)

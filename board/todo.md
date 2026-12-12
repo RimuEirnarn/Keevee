@@ -85,7 +85,7 @@
   - [x] LLEN `LLEN key`. Return the length
   - [x] LINDEX `LINDEX key index`. Return an item of an index.
   - [x] LSET `LSET key index value`. Set an value to an index.
-  - [ ] LREM `LREM key count value`. Remove matching `value` up to `count`
+  - [x] LREM `LREM key count value`. Remove matching `value` up to `count`
   - [ ] LTRIM `LTRIM key start stop`. Keep only the sliced parts with `start` to the `end`.
   - [x] LGETALL `LGETALL key`. Return all members.
 - [ ] Set Implementation

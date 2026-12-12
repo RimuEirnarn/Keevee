@@ -133,3 +133,18 @@ def lset(
         return Ok("set")
     except IndexError:
         return Error(ValueError("Index out of range"))
+
+
+@atomic
+def lrem(key: str, count: int, value: Any):
+    result = retrieve_array(key)
+    if is_error(result):
+        return result
+    data = result.unwrap()
+    base = Entry(*kind_casting(value))
+    for _ in range(count):
+        try:
+            data.remove(base)
+        except ValueError:
+            return Ok("removed")
+    return Ok("removed")

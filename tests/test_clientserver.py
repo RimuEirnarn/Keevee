@@ -252,3 +252,7 @@ def test_lists(db: Connection):
     assert db.lindex("onlines", 1) == "Lilith"
     assert db.lset("onlines", 0, "Stelle")
     assert db.lindex("onlines", 0) == "Stelle"
+
+    db.rpush("list0", 1, 2, 3, 4, 5, 5, 5)
+    assert db.lrem("list0", 2, 5)
+    assert 5 in db.lgetall("list0")
