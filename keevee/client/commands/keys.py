@@ -15,7 +15,7 @@ class KeysMixin(CommandMixin):
         """Return the names of the keys in the database as a tuple of decoded strings."""
         data = self.execute("KEYS")
         assert isinstance(data, list)
-        return tuple(key.decode() for key in data)
+        return tuple(key for key in data)
 
     def typeof(self, name: str) -> str:
         """Return the data type reported by the server for the specified key."""
