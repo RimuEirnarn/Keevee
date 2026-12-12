@@ -14,12 +14,24 @@ def retrieve_array(key: str) -> Result[Array, ValueError | TypeError]:
     entry = store.fetch_live(key)
 
     if not entry:
-        return Error(ValueError("Not found"))
+        return Error(ValueError("not found"))
 
     if entry.kind != "list":
-        return Error(TypeError("Invalid type"))
+        return Error(TypeError("invalid type"))
 
     return Ok(entry.value)
+
+
+def retrieve_entry(key: str) -> Result[Entry, ValueError | TypeError]:
+    entry = store.fetch_live(key)
+
+    if not entry:
+        return Error(ValueError("not found"))
+
+    if entry.kind != "list":
+        return Error(TypeError("invalid type"))
+
+    return Ok(entry)
 
 
 @atomic
@@ -148,3 +160,20 @@ def lrem(key: str, count: int, value: Any):
         except ValueError:
             return Ok("removed")
     return Ok("removed")
+
+
+@atomic
+def ltrim(
+    key: str, start: int, stop: int
+) -> Result[Literal["sliced"], ValueError | TypeError]:
+    result = retrieve_entry(key)
+    if is_error(result):
+        return result
+    data = result.unwrap()
+    array: Array = data.value
+    try:
+        data.value = array[start:stop]
+        print(data.value)
+    except IndexError as e:
+        return Error(ValueError(str(e)))
+    return Ok("sliced")

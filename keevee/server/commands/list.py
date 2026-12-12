@@ -89,3 +89,13 @@ def lrem(key: str, count: str, value: Any):
         return to_status(res)
     ret = operations.lrem(key, res.unwrap(), value)
     return to_status(ret)
+
+
+@register("ltrim")
+def ltrim(key: str, start: str, stop: str):
+    res = mcast(int, (start, stop))
+    if is_error(res):
+        return to_status(res)
+    x, y = res.unwrap()
+    res = operations.ltrim(key, x, y)
+    return to_status(res)

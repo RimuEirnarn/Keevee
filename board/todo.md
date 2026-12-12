@@ -76,7 +76,7 @@
   - [x] HVALS `HVALS key`
   - [x] HLEN `HLEN key`
   - [x] HINCRBY `HINCRBY key field value by`
-- [ ] List Implementations
+- [x] List Implementations
   - [x] LPUSH `LPUSH key value ...`. Insert element at the beginning
   - [x] RPUSH `RPUSH key value ...`. Insert element at the end
   - [x] LPOP `LPOP key`. Return and remove the first element
@@ -86,7 +86,7 @@
   - [x] LINDEX `LINDEX key index`. Return an item of an index.
   - [x] LSET `LSET key index value`. Set an value to an index.
   - [x] LREM `LREM key count value`. Remove matching `value` up to `count`
-  - [ ] LTRIM `LTRIM key start stop`. Keep only the sliced parts with `start` to the `end`.
+  - [x] LTRIM `LTRIM key start end`. Keep only the sliced parts with `start` to the `end`.
   - [x] LGETALL `LGETALL key`. Return all members.
 - [ ] Set Implementation
   - [ ] SADD `SADD key member ...`. Add members

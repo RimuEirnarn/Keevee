@@ -256,3 +256,7 @@ def test_lists(db: Connection):
     db.rpush("list0", 1, 2, 3, 4, 5, 5, 5)
     assert db.lrem("list0", 2, 5)
     assert 5 in db.lgetall("list0")
+
+    db.rpush("list1", 1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+    assert db.ltrim("list1", 2, 8)
+    assert db.lgetall("list1") == (3, 4, 5, 6, 7, 8)

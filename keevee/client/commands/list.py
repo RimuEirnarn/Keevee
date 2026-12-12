@@ -44,3 +44,7 @@ class ListMixin(CommandMixin):
     def lrem(self, key: str, count: int, value: Any):
         """Removes n-th occurrences of value, for n = count"""
         return self.execute("LREM", key, count, value)
+
+    def ltrim(self, key: str, start: int, stop: int):
+        """Keep only the slice parts with start to the end"""
+        return self.execute("LTRIM", key, start, stop)
