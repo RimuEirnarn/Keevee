@@ -5,6 +5,7 @@ from keevee.server.commands._registry import register
 from keevee.server.commands.common import unwrap_entry
 from keevee.server.utils import Status, unwrap
 from keevee.protocol.types import Frame
+from keevee.utils import is_error
 
 @register("hset")
 def hset(key: str, field: str, value: Any):
@@ -13,21 +14,21 @@ def hset(key: str, field: str, value: Any):
 @register("hget")
 def hget(key: str, field: str):
     xdata = operations.hget(key, field)
-    if xdata.is_error():
+    if is_error(xdata):
         return Status("error", str(xdata.unwrap_error()))
     return unwrap_entry(xdata.unwrap())
 
 @register("hmget")
 def hmget(key: str, *fields: str):
     xdata = operations.hmget(key, *fields)
-    if xdata.is_error():
+    if is_error(xdata):
         return Status("error", str(xdata.unwrap_error()))
     return xdata.unwrap()
 
 @register("hgetall")
 def hgetall(key: str):
     xdata = operations.hgetall(key)
-    if xdata.is_error():
+    if is_error(xdata):
         return Status('error', str(xdata.unwrap_error()))
     return xdata.unwrap()
 
@@ -42,14 +43,20 @@ def hexists(key: str, field: str):
 @register('hkeys')
 def hkeys(key: str):
     data = operations.hkeys(key)
-    if data.is_error():
+    if is_error(data):
         return Status("error", str(data.unwrap_error()))
     return Frame(data.unwrap())
 
 @register('hvals')
 def hvals(key: str):
     data = operations.hvals(key)
-    if data.is_error():
+    if is_error(data):
         return Status("error", str(data.unwrap_error()))
     return data.unwrap()
 
+@register('hlen')
+def hlen(key: str):
+    data = operations.hlen(key)
+    if is_error(data):
+        return Status("error", str(data.unwrap_error()))
+    return data.unwrap()

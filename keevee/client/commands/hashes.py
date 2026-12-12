@@ -40,6 +40,8 @@ class HashesMixin(CommandMixin):
 
     def hvals(self, key: str):
         """Return values of a hash"""
-        return self.execute("hkeys", key)
+        return self.execute("hvals", key)
 
-
+    def hlen(self, key: str):
+        """Return the length of a hash"""
+        return self.execute("hlen", key)

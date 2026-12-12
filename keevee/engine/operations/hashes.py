@@ -5,7 +5,7 @@ from keevee.engine.basic import Entry, kind_casting
 from keevee.engine.operations.common import atomic
 from keevee.engine.store import store
 from keevee.protocol.types import NotFound
-from keevee.utils import Error, Ok, Result
+from keevee.utils import Error, Ok, Result, is_error
 
 type Hash = dict[str, Entry]
 
@@ -36,9 +36,9 @@ def hset(key: str, field: str, value: Any) -> Result[str, ValueError]:
     return Ok("set")
 
 @atomic
-def hget(key: str, field: str):
+def hget(key: str, field: str) -> Result[Entry, ValueError | TypeError]:
     result = retrieve_hash(key)
-    if result.is_error():
+    if is_error(result):
         return result
     past = result.unwrap()
 
@@ -49,7 +49,7 @@ def hget(key: str, field: str):
 @atomic
 def hmget(key: str, *fields: str):
     result = retrieve_hash(key)
-    if result.is_error():
+    if is_error(result):
         return result
     data: Hash = result.unwrap()
     return Ok([data.get(field, NotFound) for field in fields])
@@ -57,7 +57,7 @@ def hmget(key: str, *fields: str):
 @atomic
 def hgetall(key: str):
     result = retrieve_hash(key)
-    if result.is_error():
+    if is_error(result):
         return result
     past = result.unwrap()
     return Ok(tuple(past.values()))
@@ -65,7 +65,7 @@ def hgetall(key: str):
 @atomic
 def hdel(key: str, field: str):
     result = retrieve_hash(key)
-    if result.is_error():
+    if is_error(result):
         return result
     past = result.unwrap()
     if field not in past:
@@ -78,7 +78,7 @@ def hdel(key: str, field: str):
 @atomic
 def hexists(key: str, field: str):
     result = retrieve_hash(key)
-    if result.is_error():
+    if is_error(result):
         return result
     past = result.unwrap()
     return Ok("exists" if field in past else "not found")
@@ -86,7 +86,7 @@ def hexists(key: str, field: str):
 @atomic
 def hkeys(key: str):
     result = retrieve_hash(key)
-    if result.is_error():
+    if is_error(result):
         return result
     past = result.unwrap()
     return Ok(tuple(past.keys()))
@@ -94,7 +94,15 @@ def hkeys(key: str):
 @atomic
 def hvals(key: str):
     result = retrieve_hash(key)
-    if result.is_error():
+    if is_error(result):
         return result
     past = result.unwrap()
     return Ok(tuple(past.values()))
+
+@atomic
+def hlen(key: str):
+    result = retrieve_hash(key)
+    if is_error(result):
+        return result
+    past = result.unwrap()
+    return Ok(len(past))

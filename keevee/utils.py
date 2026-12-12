@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any, Callable, NoReturn
+from typing import Any, Callable, NoReturn, Self, TypeGuard, TypeIs
 from .error import UnwrapError
 
 @dataclass(frozen=True, slots=True)
@@ -86,3 +86,9 @@ class Error[E: Exception]:
         return self.value
 
 type Result[T, E: Exception] = Ok[T] | Error[E]
+
+def is_ok[T, E: Exception](result: Result[T, E]) -> TypeGuard[Ok[T]]:
+    return isinstance(result, Ok)
+
+def is_error[T, E: Exception](result: Result[T, E]) -> TypeGuard[Error[E]]:
+    return isinstance(result, Error)
