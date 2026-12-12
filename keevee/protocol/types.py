@@ -1,5 +1,7 @@
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Iterable, Self
+
+from keevee.engine.basic import DefaultKind
 
 @dataclass(frozen=True)
 class BlobLength:
@@ -10,7 +12,13 @@ class Blob:
     data: bytes
 
 class Frame(list):
-    pass
+    def __init__(self, iterable: Iterable) -> None:
+        super().__init__(iterable)
+        self.typeof: DefaultKind = "none"
+
+    def set_type(self, typeof: DefaultKind) -> Self:
+        self.typeof = typeof
+        return self
 
 TYPES = ("integer", "string", "blob", "float", "none")
 CASTER = dict(zip(TYPES, (int, str, bytes, float, lambda x: x)))

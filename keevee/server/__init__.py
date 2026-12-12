@@ -19,7 +19,7 @@ from keevee.protocol.request import read_request
 from keevee.protocol.types import Frame
 from keevee.server.commands._registry import REGISTRY
 from keevee.server.utils import Status, ClientRegistry, ServerStats
-from keevee.server.context import ClientContext, set_current_client, reset_current_client, get_current_client
+from keevee.server.context import ClientContext, set_current_client, reset_current_client
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 6371

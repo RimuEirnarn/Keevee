@@ -54,7 +54,10 @@ def bind_bulk_response(data: list[Entry | object] | list[str | bytes]):
     return x[:-1], y
 
 def bind_frame(frame: Frame):
-    header = f"*{len(frame)}".encode()
+    if frame.typeof == 'none':
+        header = f"*{len(frame)}".encode()
+    else:
+        header = f'*{frame.typeof}:{len(frame)}'.encode()
     payload = b""
     for data in frame:
         payload += f"${len(data)}\r\n{data}".encode()
@@ -116,7 +119,13 @@ class ProtocolReader:
             return float(payload)
 
         if prefix == b'*':
-            length = int(payload)
+            typeof = "blob"
+            if b":" in payload:
+                typeof, length = payload.split(b":", 1)
+                typeof = typeof.decode()
+                length = int(length)
+            else:
+                length = int(payload)
             xdata = []
             for _ in range(length):
                 subprefix = self.read_exactly(1)
@@ -124,7 +133,7 @@ class ProtocolReader:
                 if subprefix != b'$':
                     raise ProtocolError("Invalid prefix found!")
                 sublength = int(key)
-                subdata = self.read_exactly(sublength)
+                subdata = type_casting(self.read_exactly(sublength), typeof)
                 xdata.append(subdata)
             return xdata
 

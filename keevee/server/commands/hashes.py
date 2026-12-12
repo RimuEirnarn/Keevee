@@ -45,7 +45,7 @@ def hkeys(key: str):
     data = operations.hkeys(key)
     if is_error(data):
         return Status("error", str(data.unwrap_error()))
-    return Frame(data.unwrap())
+    return Frame(data.unwrap()).set_type('string')
 
 @register('hvals')
 def hvals(key: str):

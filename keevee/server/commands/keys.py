@@ -13,7 +13,7 @@ def make_exists(*names: str):
 @register('keys')
 def make_keys():
     data = operations.keys().unwrap()
-    return Frame(data)
+    return Frame(data).set_type("string")
 
 @register('typeof')
 def make_typeof(name: str):
