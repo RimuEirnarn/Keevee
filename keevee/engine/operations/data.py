@@ -25,7 +25,7 @@ def _incr(key: str, value: int):
 @atomic
 def setval(key: str, value: Any):
     store.put(key, Entry(*kind_casting(value)))
-    return Ok("Set")
+    return Ok("ok")
 
 @atomic
 def settyped(key: str, typed: str, value: Any):
@@ -37,7 +37,7 @@ def settyped(key: str, typed: str, value: Any):
     except AssertionError as e:
         return Error(e)
     store.put(key, entry=Entry(typed, xval))
-    return Ok("Set")
+    return Ok("ok")
 
 def mset(*pairs: Any):
     if len(pairs) % 2 != 0:
@@ -46,7 +46,7 @@ def mset(*pairs: Any):
         for index in range(0, len(pairs), 2):
             key, value = pairs[index:index+2]
             store.put(key, Entry(*kind_casting(value)))
-    return Ok("Set")
+    return Ok("ok")
 
 @atomic
 def get(key: str) -> Result[Entry, ValueError | TypeError]:
