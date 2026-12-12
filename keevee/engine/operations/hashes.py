@@ -42,65 +42,59 @@ def hget(key: str, field: str):
         return result
     past = result.unwrap()
 
-    if field not in past.value:
+    if field not in past:
         return Error(ValueError("Field not found"))
-    return Ok(past.value[field])
+    return Ok(past[field])
 
 @atomic
 def hmget(key: str, *fields: str):
-    past = store.fetch_live(key)
-    result = retrieve_hash(past)
+    result = retrieve_hash(key)
     if result.is_error():
         return result
-    data = result.unwrap()
+    data: Hash = result.unwrap()
     return Ok([data.get(field, NotFound) for field in fields])
 
 @atomic
 def hgetall(key: str):
-    past = store.fetch_live(key)
-    if not past:
-        return Error(ValueError("Not found"))
-    if not past.kind == "hash":
-        return Error(TypeError("Invalid type"))
-    return Ok(tuple(past.value.values()))
+    result = retrieve_hash(key)
+    if result.is_error():
+        return result
+    past = result.unwrap()
+    return Ok(tuple(past.values()))
 
 @atomic
 def hdel(key: str, field: str):
-    past = store.fetch_live(key)
-    if not past:
-        return Error(ValueError("Not found"))
-    if not past.kind == "hash":
-        return Error(TypeError("Invalid type"))
-    if field not in past.value:
+    result = retrieve_hash(key)
+    if result.is_error():
+        return result
+    past = result.unwrap()
+    if field not in past:
         return Ok("ok")
-    del past.value[field]
-    if not past.value:
+    del past[field]
+    if not past:
         store.remove(key)
     return Ok("ok")
 
 @atomic
 def hexists(key: str, field: str):
-    past = store.fetch_live(key)
-    if not past:
-        return Error(ValueError("Not found"))
-    if not past.kind == "hash":
-        return Error(TypeError("Invalid type"))
-    return Ok("exists" if field in past.value else "not found")
+    result = retrieve_hash(key)
+    if result.is_error():
+        return result
+    past = result.unwrap()
+    return Ok("exists" if field in past else "not found")
 
 @atomic
 def hkeys(key: str):
-    past = store.fetch_live(key)
-    if not past:
-        return Error(ValueError("Not found"))
-    if not past.kind == "hash":
-        return Error(TypeError("Invalid type"))
-    return Ok(tuple(past.value.keys()))
+    result = retrieve_hash(key)
+    if result.is_error():
+        return result
+    past = result.unwrap()
+    return Ok(tuple(past.keys()))
 
 @atomic
 def hvals(key: str):
-    past = store.fetch_live(key)
-    if not past:
-        return Error(ValueError("Not found"))
-    if not past.kind == "hash":
-        return Error(TypeError("Invalid type"))
-    return Ok(tuple(past.value.values()))
+    result = retrieve_hash(key)
+    if result.is_error():
+        return result
+    past = result.unwrap()
+    return Ok(tuple(past.values()))
