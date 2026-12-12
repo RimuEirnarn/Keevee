@@ -18,6 +18,7 @@ def hget(key: str, field: str):
     xdata = operations.hget(key, field)
     if is_error(xdata):
         return Status("error", str(xdata.unwrap_error()))
+    print(xdata)
     return unwrap_entry(xdata.unwrap())
 
 

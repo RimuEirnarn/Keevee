@@ -10,4 +10,4 @@ def cast(val: Any):
 
 
 def mcast(vals: Sequence[Any]):
-    return (cast(val) for val in vals)
+    return tuple(cast(val) for val in vals)
