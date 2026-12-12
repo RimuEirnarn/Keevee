@@ -37,11 +37,11 @@ def hset(key: str, field: str, value: Any) -> Result[str, ValueError]:
 
 @atomic
 def hget(key: str, field: str):
-    past = store.fetch_live(key)
-    if not past:
-        return Error(ValueError("Not found"))
-    if not past.kind == "hash":
-        return Error(TypeError("Invalid type"))
+    result = retrieve_hash(key)
+    if result.is_error():
+        return result
+    past = result.unwrap()
+
     if field not in past.value:
         return Error(ValueError("Field not found"))
     return Ok(past.value[field])
@@ -49,17 +49,11 @@ def hget(key: str, field: str):
 @atomic
 def hmget(key: str, *fields: str):
     past = store.fetch_live(key)
-    if not past:
-        return Error(ValueError("Not found"))
-    if not past.kind == "hash":
-        return Error(TypeError("Invalid type"))
-    x = []
-    for key in fields:
-        if key not in past.value:
-            x.append(NotFound)
-            continue
-        x.append(past.value[key])
-    return Ok(x)
+    result = retrieve_hash(past)
+    if result.is_error():
+        return result
+    data = result.unwrap()
+    return Ok([data.get(field, NotFound) for field in fields])
 
 @atomic
 def hgetall(key: str):
