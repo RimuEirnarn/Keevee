@@ -38,7 +38,7 @@ class DataMixin(CommandMixin):
         """Set multiple key-value pairs in one request. Replace the existing values associated with the specified keys."""
         bare = []
         for pair in pairs:
-            bare.extend(pair)
+            bare.extend((pair[0], cast(pair[1])))
         self.execute("MSET", *bare)
 
     def setnx(self, name: str, value: Any) -> bool:
