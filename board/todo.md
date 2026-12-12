@@ -74,7 +74,7 @@
   - [x] HEXISTS `HEXISTS key field`
   - [x] HKEYS `HKEYS key`
   - [x] HVALS `HVALS key`
-  - [ ] HLEN `HLEN key`
+  - [x] HLEN `HLEN key`
   - [ ] HINCRBY `HINCRBY key field value by`
 - [ ] List Implementations
   - [ ] LPUSH `LPUSH key value ...`. Insert element at the beginning
