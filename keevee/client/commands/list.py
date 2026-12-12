@@ -16,3 +16,7 @@ class ListMixin(CommandMixin):
     def lpop(self, key: str):
         """Pop the first element"""
         return self.execute("LPOP", key)
+
+    def rpop(self, key: str):
+        """Pop the last element"""
+        return self.execute("RPOP", key)

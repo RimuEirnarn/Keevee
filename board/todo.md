@@ -79,14 +79,15 @@
 - [ ] List Implementations
   - [x] LPUSH `LPUSH key value ...`. Insert element at the beginning
   - [x] RPUSH `RPUSH key value ...`. Insert element at the end
-  - [ ] LPOP `LPOP key`. Return and remove the first element
-  - [ ] RPOP `RPOP key`. Return and remove the last element
+  - [x] LPOP `LPOP key`. Return and remove the first element
+  - [x] RPOP `RPOP key`. Return and remove the last element
   - [ ] LRANGE `LRANGE key start stop`. Retrieve range of elements
   - [ ] LLEN `LLEN key`. Return the length
   - [ ] LINDEX `LINDEX key index`. Return an item of an index.
   - [ ] LSET `LSET key index value`. Set an value to an index.
   - [ ] LREM `LREM key count value`. Remove matching `value` up to `count`
   - [ ] LTRIM `LTRIM key start stop`. Keep only the sliced parts with `start` to the `end`.
+  - [ ] LGETALL `LGETALL key`. Return all members.
 - [ ] Set Implementation
   - [ ] SADD `SADD key member ...`. Add members
   - [ ] SREM `SREM key member ...`. Remove members.

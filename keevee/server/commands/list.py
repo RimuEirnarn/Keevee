@@ -24,3 +24,11 @@ def lpop(key: str):
     if is_error(res):
         return to_status(res)
     return unwrap_entry(res)
+
+
+@register("rpop")
+def rpop(key: str):
+    res = operations.rpop(key)
+    if is_error(res):
+        return to_status(res)
+    return unwrap_entry(res)

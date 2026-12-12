@@ -245,3 +245,4 @@ def test_lists(db: Connection):
     assert db.rpush("onlines", "Lilith", "Nihilux")
 
     assert db.lpop("onlines") == "Cyrene"
+    assert db.rpop("onlines") == "Rimu"

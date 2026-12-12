@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Literal
 
 from keevee.engine.basic import Entry, kind_casting
 from keevee.engine.operations.common import atomic
@@ -59,5 +59,24 @@ def lpop(key: str) -> Result[Entry, ValueError | TypeError]:
     result = retrieve_array(key)
     if is_error(result):
         return result
-    data = result.unwrap().pop(0)
+    array = result.unwrap()
+    if len(array) == 0:
+        return Error(ValueError("Popped on empty array"))
+    data = array.pop(0)
+    if len(array) == 0:
+        store.remove(key)
+    return Ok(data)
+
+
+@atomic
+def rpop(key: str) -> Result[Entry, ValueError | TypeError]:
+    result = retrieve_array(key)
+    if is_error(result):
+        return result
+    array = result.unwrap()
+    if len(array) == 0:
+        return Error(ValueError("Popped on empty array"))
+    data = array.pop(1)
+    if len(array) == 0:
+        store.remove(key)
     return Ok(data)
