@@ -25,7 +25,9 @@ def retrieve_hash(key: str) -> Result[Hash, ValueError | TypeError]:
 
 
 @atomic
-def hset(key: str, field: str, value: Any) -> Result[str, ValueError]:
+def hset(key: str, *pairs: Any) -> Result[str, ValueError]:
+    if len(pairs) % 2 != 0:
+        return Error(ValueError("Pairs must come in even length"))
     past = store.fetch_live(key)
     if not past:
         data = {}
@@ -34,8 +36,10 @@ def hset(key: str, field: str, value: Any) -> Result[str, ValueError]:
         data = past.value
     else:
         return Error(ValueError("Cannot overwrite existing key, unset first"))
+    for index in range(0, len(pairs), 2):
+        field, value = pairs[index : index + 2]
 
-    data[field] = Entry(*kind_casting(value))
+        data[field] = Entry(*kind_casting(value))
     return Ok("set")
 
 

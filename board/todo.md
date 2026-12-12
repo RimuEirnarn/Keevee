@@ -66,7 +66,7 @@
 ### Advanced Data Operations
 
 - [x] Hash Implementations
-  - [x] HSET `HSET key field value`. Hash SET
+  - [x] HSET `HSET key field value field value`. Hash SET
   - [x] HGET `HGET key field`
   - [x] HMGET `HMGET key field ...`
   - [x] HGETALL `HGETALL key`
@@ -81,34 +81,34 @@
   - [ ] RPUSH `RPUSH key value ...`. Insert element at the end
   - [ ] LPOP `LPOP key`. Return and remove the first element
   - [ ] RPOP `RPOP key`. Return and remove the last element
-  - [ ] LRANGE `LRANGE key start stop` Retrieve range of elements
-  - [ ] LLEN
-  - [ ] LINDEX `LINDEX key index`
-  - [ ] LSET `LSET key index value`
-  - [ ] LREM `LREM key count value`
-  - [ ] LTRIM `LTRIM key start stop`
+  - [ ] LRANGE `LRANGE key start stop`. Retrieve range of elements
+  - [ ] LLEN `LLEN key`. Return the length
+  - [ ] LINDEX `LINDEX key index`. Return an item of an index.
+  - [ ] LSET `LSET key index value`. Set an value to an index.
+  - [ ] LREM `LREM key count value`. Remove matching `value` up to `count`
+  - [ ] LTRIM `LTRIM key start stop`. Keep only the sliced parts with `start` to the `end`.
 - [ ] Set Implementation
-  - [ ] SADD
-  - [ ] SREM
-  - [ ] SMEMBERS
-  - [ ] SISMEMBER
-  - [ ] SLEN
-  - [ ] SPOP
-  - [ ] SRANDMEM.
-  - [ ] SUNION
-  - [ ] SINTER
-  - [ ] SDIFF
+  - [ ] SADD `SADD key member ...`. Add members
+  - [ ] SREM `SREM key member ...`. Remove members.
+  - [ ] SMEMBERS `SMEMBERS key`. Retrieve all members.
+  - [ ] SISMEMBER `SISMEMBER key value`. Check whether a member exists.
+  - [ ] SLEN `SLEN key`. Return the length/count.
+  - [ ] SPOP `SPOP key`. Remove and return a random member.
+  - [ ] SRANDMEM `SRANDMEM`. Return a random member.
+  - [ ] SUNION `SUNION key ...`. Return the union of sets.
+  - [ ] SINTER `SINTER key ...`. Return the intersection.
+  - [ ] SDIFF `SDIFF key ...`. Return the differences.
 - [ ] Sorted Set Implementation
-  - [ ] ZADD
-  - [ ] ZREM
-  - [ ] ZSCORE
-  - [ ] ZRANK
-  - [ ] ZREVRANK
-  - [ ] ZRANGE
-  - [ ] ZREVRANGE
-  - [ ] ZLEN
-  - [ ] ZCOUNT
-  - [ ] ZINCRBY
+  - [ ] ZADD `ZADD key score member`. Add a member with score.
+  - [ ] ZREM `ZREM key member`. Remove a member.
+  - [ ] ZSCORE `ZSCORE key member`. Retrieve a member's score.
+  - [ ] ZRANK `ZRANK key`. Return in ascending rank.
+  - [ ] ZREVRANK `ZREVRANK key`. Return in descending rank.
+  - [ ] ZRANGE `ZRANGE key start stop`. Return sized members in ascending rank
+  - [ ] ZREVRANGE `ZREVRANGE key start stop`. Return sized members in descending rank.
+  - [ ] ZLEN `ZLEN key`. Return the size.
+  - [ ] ZCOUNT `ZCOUNT key min max`. Count the size within the range.
+  - [ ] ZINCRBY `ZINCRBY key amount member`. Increment a member's score.
 
 ## Key Operations
 
