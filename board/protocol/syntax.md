@@ -56,18 +56,25 @@ float_response = "#", float_value, newline ;
 
 ### Frame (`*` prefix)
 
-Use a frame to return a list of byte strings.
+Use a frame to return an ordered list of values.
 
 ```txt
-frame         = "*", length, newline, { frame_item } ;
-frame_item    = "$", item_length, newline, byte_string ;
-item_length   = digit, { digit } ;
-length        = digit, { digit } ;
-byte_string   = octet, { octet } ;
+frame            = "*", frame_header, newline, { frame_item } ;
+frame_header     = length | kind, ":", length ;
+frame_item       = "$", item_length, newline, frame_value ;
+item_length      = digit, { digit } ;
+length           = digit, { digit } ;
+frame_value      = blob | string | integer | float ;
+kind             = "blob" | "string" | "integer" | "float" ;
 ```
 
 The `length` value defines the number of frame items.
-Each `item_length` value defines the number of bytes in the related frame item.
+Use `kind:length` when all frame items have the same type.
+Use only `length` for an untyped frame.
+
+Each `item_length` value defines the byte length of the related frame item.
+The receiver applies `kind` to all frame values in a typed frame.
+An untyped frame returns each frame value as bytes.
 
 ### Map (`%` prefix)
 
