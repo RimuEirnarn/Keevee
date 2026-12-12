@@ -48,6 +48,9 @@ class Ok[T]:
     def error(self) -> None:
         return None
 
+    def __repr__(self) -> str:
+        return f"Ok[{self.value!r}]"
+
 
 @dataclass(frozen=True, slots=True)
 class Error[E: Exception]:
@@ -92,6 +95,9 @@ class Error[E: Exception]:
 
     def error(self) -> E:
         return self.value
+
+    def __repr__(self) -> str:
+        return f"Error[{self.value!r}]"
 
 
 type Result[T, E: Exception] = Ok[T] | Error[E]
