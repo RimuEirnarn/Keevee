@@ -82,7 +82,7 @@
   - [x] LPOP `LPOP key`. Return and remove the first element
   - [x] RPOP `RPOP key`. Return and remove the last element
   - [x] LRANGE `LRANGE key start stop`. Retrieve range of elements
-  - [ ] LLEN `LLEN key`. Return the length
+  - [x] LLEN `LLEN key`. Return the length
   - [ ] LINDEX `LINDEX key index`. Return an item of an index.
   - [ ] LSET `LSET key index value`. Set an value to an index.
   - [ ] LREM `LREM key count value`. Remove matching `value` up to `count`

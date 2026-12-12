@@ -45,10 +45,18 @@ def lgetall(key: str):
 @register("lrange")
 def lrange(key: str, start: str, stop: str):
     res = mcast(int, (start, stop))
-    if res.is_error():
+    if is_error(res):
         return to_status(res)
     x, y = res.unwrap()
     res = operations.lrange(key, x, y)
+    if is_error(res):
+        return to_status(res)
+    return res.unwrap()
+
+
+@register("llen")
+def llen(key: str):
+    res = operations.llen(key)
     if is_error(res):
         return to_status(res)
     return res.unwrap()

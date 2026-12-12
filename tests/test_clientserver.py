@@ -248,3 +248,4 @@ def test_lists(db: Connection):
     assert db.rpop("onlines") == "Rimu"
 
     assert db.lrange("onlines", 0, 2) == ("Eve", "Lilith")
+    assert db.llen("onlines") == 3

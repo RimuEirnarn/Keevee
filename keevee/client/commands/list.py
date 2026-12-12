@@ -28,3 +28,7 @@ class ListMixin(CommandMixin):
     def lrange(self, key: str, start: int, stop: int) -> tuple[Any, ...]:
         """Return elements from start to end"""
         return tuple(self.execute("LRANGE", key, start, stop))
+
+    def llen(self, key: str):
+        """Return the length of the list"""
+        return self.execute("LLEN", key)

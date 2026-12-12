@@ -97,3 +97,12 @@ def lrange(key: str, start: int, stop: int):
         return result
     data = result.unwrap()
     return Ok(data[start:stop])
+
+
+@atomic
+def llen(key: str):
+    result = retrieve_array(key)
+    if is_error(result):
+        return result
+    data = result.unwrap()
+    return Ok(len(data))
