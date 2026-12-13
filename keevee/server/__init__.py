@@ -1,4 +1,3 @@
-import logging
 import os
 import sys
 from argparse import ArgumentParser
@@ -44,7 +43,7 @@ def start_server(
         "commands_init registered_commands=%s total=%s", sorted(REGISTRY), len(REGISTRY)
     )
     if config_file:
-        LOGGER.info(f"use_config Attached configuration from %s", repr(config_file))
+        LOGGER.info(f"use_config path=%s", repr(Path(config_file).as_posix()))
     server = KeeveeServer((config.host, config.port), KeeveeHandler, dev=dev)
     set_server(server)
 
