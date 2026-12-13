@@ -20,7 +20,8 @@ from keevee.server.context import (
     reset_current_client,
     set_current_client,
 )
-from keevee.server.utils import LOGGER, Response, Status, get_server, serverlock
+from keevee.server.logs import LOGGER
+from keevee.server.utils import Response, Status, get_server, serverlock
 
 
 class KeeveeHandler(socketserver.StreamRequestHandler):

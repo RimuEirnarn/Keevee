@@ -1,0 +1,50 @@
+import tomllib
+from dataclasses import dataclass, field
+from typing import Any, Literal
+
+type AcceptedHandlerType = Literal["file", "stream", "rotating"]
+
+DEFAULT_HOST = "127.0.0.1"
+DEFAULT_PORT = 6371
+DEFAULT_LOG_LEVEL = "INFO"
+DEFAULT_LOG_FORMAT = "%(asctime)s %(levelname)s [%(name)s] %(message)s"
+DEFAULT_LOG_DATEFORMAT = "%Y-%m-%d %H:%M:%S"
+
+
+@dataclass(slots=True)
+class LoggingConfig:
+    level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = DEFAULT_LOG_LEVEL
+    format: str = DEFAULT_LOG_FORMAT
+    dateformat: str = DEFAULT_LOG_DATEFORMAT
+    handlers: list[dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass(slots=True)
+class ServerConfig:
+    host: str = DEFAULT_HOST
+    port: int = DEFAULT_PORT
+    logging: LoggingConfig = field(default_factory=LoggingConfig)
+
+
+DEFAULT_LOGGING_CONFIG = {
+    "level": DEFAULT_LOG_LEVEL,
+    "format": DEFAULT_LOG_FORMAT,
+    "dateformat": DEFAULT_LOG_DATEFORMAT,
+    "handlers": [{"type": "stream", "stream": "stderr"}],
+}
+
+DEFAULT_SERVER_CONFIG = ServerConfig(logging=LoggingConfig(**DEFAULT_LOGGING_CONFIG))
+
+
+def load_config(path: str):
+    if path == "":
+        return DEFAULT_SERVER_CONFIG
+    with open(path, "rb") as f:
+        data = tomllib.load(f)
+
+    config = ServerConfig(
+        host=data.get("host", DEFAULT_HOST),
+        port=data.get("port", DEFAULT_PORT),
+        logging=LoggingConfig(**data.get("logging", DEFAULT_LOGGING_CONFIG)),
+    )
+    return config

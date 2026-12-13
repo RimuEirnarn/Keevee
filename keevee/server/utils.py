@@ -11,7 +11,6 @@ if TYPE_CHECKING:
     from keevee.server.server import KeeveeServer
 
 _server: KeeveeServer | None = None
-LOGGER = logging.getLogger("keevee.server")
 
 
 def set_server(server: KeeveeServer | None):

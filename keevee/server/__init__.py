@@ -6,49 +6,46 @@ from pathlib import Path
 from subprocess import Popen
 from threading import Thread
 from time import sleep, time
-from typing import Any, Iterable
+from typing import Any, Iterable, Literal
 
 import keevee
 from keevee.server.commands._registry import REGISTRY
+from keevee.server.config import DEFAULT_HOST, DEFAULT_PORT, load_config
 from keevee.server.handler import KeeveeHandler
+from keevee.server.logs import LOGGER, configure_logging
 from keevee.server.server import KeeveeServer
-from keevee.server.utils import LOGGER, get_clients, get_server, serverlock, set_server
-
-DEFAULT_HOST = "127.0.0.1"
-DEFAULT_PORT = 6371
-
-
-def configure_logging(level: int = logging.INFO) -> None:
-    handler = logging.StreamHandler()
-    handler.setFormatter(
-        logging.Formatter(
-            fmt="%(asctime)s %(levelname)s [%(name)s] %(message)s",
-            datefmt="%Y-%m-%d %H:%M:%S",
-        )
-    )
-
-    LOGGER.setLevel(level)
-    LOGGER.addHandler(handler)
-    LOGGER.propagate = False
+from keevee.server.utils import get_clients, get_server, serverlock, set_server
 
 
 def start_server(
     host: str = "127.0.0.1",
     port: int = 6371,
-    log_level: int = logging.INFO,
+    log_level: Literal[
+        "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL", "unset"
+    ] = "unset",
+    config_file: str = "",
     dev: bool = False,
 ):
     """Start keevee server with default host and port (127.0.0.1:6371)."""
     import keevee.server.commands
 
     global _server
-    configure_logging(log_level)
+    config = load_config(config_file)
+    if not config_file:
+        config.host = host
+        config.port = port
+    config.logging.level = log_level if log_level != "unset" else config.logging.level
+
+    configure_logging(config.logging)
     LOGGER.info(
         "server_start pid=%s host=%s port=%d dev=%s", os.getpid(), host, port, dev
     )
     LOGGER.info("registered_commands=%s total=%s", sorted(REGISTRY), len(REGISTRY))
-    server = KeeveeServer((host, port), KeeveeHandler, dev=dev)
+    if config_file:
+        LOGGER.info(f"use_config Attached configuration from %s", repr(config_file))
+    server = KeeveeServer((config.host, config.port), KeeveeHandler, dev=dev)
     set_server(server)
+
     with server:
         server.stats.started_at = time()
         if dev:
@@ -88,22 +85,19 @@ def parse_args(argv: Iterable[str] | None = None) -> Any:
     parser.add_argument(
         "-l",
         "--log",
-        type=int,
-        choices=(
-            logging.DEBUG,
-            logging.INFO,
-            logging.WARNING,
-            logging.ERROR,
-            logging.CRITICAL,
-        ),
-        default=logging.INFO,
+        type=str,
+        choices=("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL", "unset"),
+        default="unset",
     )
+    parser.add_argument("-c", "--config", help="Keevee server toml configuration file")
     return parser.parse_args(argv)
 
 
 def start_server_cli():
     args = parse_args()
-    start_server(args.host, args.port, dev=args.dev, log_level=args.log)
+    start_server(
+        args.host, args.port, dev=args.dev, log_level=args.log, config_file=args.config
+    )
 
 
 def source_fingerprint(root: Path | None = None) -> tuple[tuple[str, int, int], ...]:

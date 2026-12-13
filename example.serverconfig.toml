@@ -1,0 +1,19 @@
+[server]
+host = "127.0.0.1"
+port = 6371
+
+[logging]
+level = "INFO"
+format = "%(asctime)s %(levelname)s [%(name)s] %(message)s"
+dateformat = "%Y-%m-%d %H:%M:%S"
+
+[[logging.handlers]]
+type = "stream"
+stream = "stderr"
+
+[[logging.handlers]]
+type = "rotating"
+path = "logs/keevee.log"
+max_bytes = 10485760
+backup_count = 5
+encoding = "utf-8"
