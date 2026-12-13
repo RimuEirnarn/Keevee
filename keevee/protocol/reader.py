@@ -1,6 +1,6 @@
 from io import BufferedIOBase
 from shlex import split
-from typing import TypeGuard
+from typing import Sequence, TypeGuard
 
 from keevee.engine.basic import TypedValue
 from keevee.engine.store import Entry
@@ -47,7 +47,7 @@ def stringify(data: str | bytes | int | float):
     return data
 
 
-def bind_bulk_response(data: list[TypedValue | object] | list[str | bytes]):
+def bind_bulk_response(data: Sequence[TypedValue | object] | Sequence[str | bytes]):
     if array_all_string(data):
         return (
             b"$"

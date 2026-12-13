@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass, field
 from time import time
 from typing import TYPE_CHECKING, Any, Callable, Literal, Sequence, TypeVar
@@ -6,7 +7,30 @@ from keevee.engine.basic import TypedValue
 from keevee.utils import Error, Ok, Result, is_ok
 
 if TYPE_CHECKING:
-    from keevee.server import KeeveeHandler
+    from keevee.server.handler import KeeveeHandler
+    from keevee.server.server import KeeveeServer
+
+_server: KeeveeServer | None = None
+LOGGER = logging.getLogger("keevee.server")
+
+
+def set_server(server: KeeveeServer | None):
+    global _server
+    _server = server
+
+
+def get_server() -> KeeveeServer:
+    if not _server:
+        raise RuntimeError("Server was not started")
+    return _server
+
+
+def serverlock():
+    return get_server().lock
+
+
+def get_clients():
+    return get_server().clients
 
 
 @dataclass(frozen=True, slots=True)
