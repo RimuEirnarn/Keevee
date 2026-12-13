@@ -8,6 +8,11 @@ class HelpEntry(NamedTuple):
     syntax: str = "<unavailable>"
     alias: tuple[str, ...] = ()
 
+    def docstring(self):
+        if not self.alias:
+            return self.doc
+        return self.doc + f" (Alias: {', '.join(self.alias)})"
+
 
 LINE_BREAK = "\n\t\t\t"
 
@@ -222,12 +227,12 @@ def print_query(key: str):
         return
     if isinstance(x, HelpEntry):
         syntax = x.syntax if x.syntax != "<unavailable>" else key.upper()
-        rows = [(syntax, x.doc)]
+        rows = [(syntax, x.docstring())]
     else:
         rows = [
             (
                 v.syntax if v.syntax != "<unavailable>" else k.upper(),
-                v.doc,
+                v.docstring(),
             )
             for k, v in x
         ]
