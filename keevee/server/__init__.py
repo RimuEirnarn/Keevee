@@ -40,7 +40,9 @@ def start_server(
     LOGGER.info(
         "server_start pid=%s host=%s port=%d dev=%s", os.getpid(), host, port, dev
     )
-    LOGGER.info("registered_commands=%s total=%s", sorted(REGISTRY), len(REGISTRY))
+    LOGGER.info(
+        "commands_init registered_commands=%s total=%s", sorted(REGISTRY), len(REGISTRY)
+    )
     if config_file:
         LOGGER.info(f"use_config Attached configuration from %s", repr(config_file))
     server = KeeveeServer((config.host, config.port), KeeveeHandler, dev=dev)
@@ -55,7 +57,7 @@ def start_server(
                 daemon=True,
             )
             source_watcher.start()
-            LOGGER.info("development_auto_reload_enabled")
+            LOGGER.info("development auto_reload_enabled=true")
         try:
             server.serve_forever()
         except KeyboardInterrupt:
