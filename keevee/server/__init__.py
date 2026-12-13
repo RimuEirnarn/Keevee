@@ -59,7 +59,7 @@ def start_server(
         try:
             server.serve_forever()
         except KeyboardInterrupt:
-            LOGGER.info("Have a great day~")
+            LOGGER.info("server_shutdown Have a great day~")
             server.shutdown()
             server.stats.started_at = -1
             set_server(None)
