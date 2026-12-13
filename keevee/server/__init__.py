@@ -29,7 +29,7 @@ def start_server(
     import keevee.server.commands
 
     global _server
-    config = load_config(config_file)
+    config = load_config(config_file or "")
     if not config_file:
         config.host = host
         config.port = port
