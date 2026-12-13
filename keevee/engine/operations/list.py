@@ -174,7 +174,6 @@ def ltrim(
     array: Array = data.value
     try:
         data.value = array[start:stop]
-        print(data.value)
     except IndexError as e:
         return Error(ValueError(str(e)))
     return Ok("sliced")
