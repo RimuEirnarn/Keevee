@@ -18,19 +18,19 @@ class DataMixin(CommandMixin):
         self.execute("SETTYPED", name, typeof, data)
 
     def get(self, name: str) -> Any:
-        """Return the value associated with the specified key. Return the server response when the key does not exist."""
+        """Return the value associated with the specified key."""
         data = self.execute("GET", name)
         if isinstance(data, list) and len(data) == 1:
             return data[0]
         return data
 
     def mget(self, *names: str) -> list[Any]:
-        """Return the values associated with the specified keys in request order. Preserve the server response for keys that do not exist."""
+        """Return the values associated with the specified keys in request order."""
         x = self.execute("MGET", *names)
         return x  # type: ignore
 
     def mgettype(self, *names) -> list[str]:
-        """Return the data types associated with the specified keys in request order. Preserve the server response for keys that do not exist."""
+        """Return the data types associated with the specified keys in request order."""
         x = self.execute("MGETTYPE", *names)
         return x
 

@@ -5,6 +5,7 @@ from typing import NamedTuple
 
 class HelpEntry(NamedTuple):
     doc: str
+    syntax: str = "<unavailable>"
     alias: tuple[str, ...] = ()
 
 
@@ -12,108 +13,161 @@ LINE_BREAK = "\n\t\t\t"
 
 helpdesk: dict[str, HelpEntry] = {
     "append": HelpEntry(
-        "Append the specified value to the end of the string stored at the specified key.  Create the key if it does not exist."
+        "Append the specified value to the end of the string stored at the specified key.  Create the key if it does not exist.",
+        "APPEND key value",
     ),
     "clear": HelpEntry(
         "Remove all stored values in the database.",
-        ("dbflush",),
+        "CLEAR",
+        alias=("dbflush",),
     ),
     "client list": HelpEntry(
-        "Return a list of all currently connected clients. Include the connection identifier and relevant connection information for each client."
+        "Return a list of all currently connected clients. Include the connection identifier and relevant connection information for each client.",
+        "CLIENT LIST",
     ),
     "client id": HelpEntry(
-        "Return the unique identifier assigned to the current client connection."
+        "Return the unique identifier assigned to the current client connection.",
+        "CLIENT ID",
     ),
     "close": HelpEntry(
-        "Close the current client connection and release its associated resources."
+        "Close the current client connection and release its associated resources.",
+        "CLOSE",
     ),
     "decr": HelpEntry(
-        "Decrement the integer value stored at the specified key by one."
+        "Decrement the integer value stored at the specified key by one.", "DECR key"
     ),
     "decrby": HelpEntry(
-        "Decrement the integer value stored at the specified key by the specified decrement amount."
+        "Decrement the integer value stored at the specified key by the specified decrement amount.",
+        "DECRBY key decrement",
     ),
     "delete": HelpEntry(
-        "Remove one or more specified keys and their associated values from the database. Return the number of keys successfully removed."
+        "Remove one or more specified keys and their associated values from the database.",
+        "DELETE key [key ...]",
     ),
     "exists": HelpEntry(
-        "Determine whether one or more specified keys exist in the database. Return the number of specified keys that currently exist."
+        "Determine whether one or more specified keys exist in the database.",
+        "EXISTS key [key ...]",
     ),
     "expire": HelpEntry(
-        "Set a time-to-live (TTL) for the specified key in seconds. Automatically remove the key when its expiration time is reached."
+        "Set a time-to-live (TTL) for the specified key in seconds.",
+        "EXPIRE key seconds",
     ),
     "expireat": HelpEntry(
-        "Set an absolute expiration time for the specified key using a Unix timestamp in seconds. Automatically remove the key when the specified time is reached."
+        "Set an absolute expiration time for the specified key using a Unix timestamp in seconds.",
+        "EXPIREAT key timestamp",
     ),
-    "get": HelpEntry("Retrieve the value associated with the specified key."),
+    "get": HelpEntry(
+        "Retrieve the value associated with the specified key.", "GET key"
+    ),
     "getset": HelpEntry(
-        "Retrieve the current value associated with the specified key and replace it with a new value. Return the previous value, or a null response if the key does not exist."
+        "Retrieve the current value associated with the specified key and replace it with a new value.",
+        "GETSET key value",
     ),
     "incr": HelpEntry(
-        "Increment the integer value stored at the specified key by one."
+        "Increment the integer value stored at the specified key by one.", "INCR key"
     ),
     "incrby": HelpEntry(
-        "Increment the integer value stored at the specified key by the specified increment amount."
+        "Increment the integer value stored at the specified key by the specified increment amount.",
+        "INCRBY key increment",
     ),
     "info": HelpEntry(
-        "Return diagnostic information and statistics about the server. Support an optional information section to restrict the returned information to a specific category."
+        "Return diagnostic information and statistics about the server. Support an optional information section.",
+        "INFO [section]",
     ),
-    "keys": HelpEntry("Return the names of all keys."),
+    "keys": HelpEntry("Return the names of all keys.", "KEYS"),
     "mget": HelpEntry(
-        "Retrieve the values associated with multiple specified keys in a single operation. Preserve the order of the requested keys and return a null response for each missing key."
+        "Retrieve the values associated with multiple specified keys in a single operation.",
+        "MGET key [key ...]",
     ),
     "mgettype": HelpEntry(
-        "Retrieve the data types associated with multiple specified keys in a single operation. Preserve the order of the requested keys and return a null response for each missing key."
+        "Retrieve the data types associated with multiple specified keys in a single operation.",
+        "MGETTYPE key [key ...]",
     ),
     "mset": HelpEntry(
-        "Set multiple key-value pairs in a single operation. Replace existing values associated with the specified keys."
+        "Set multiple key-value pairs in a single operation.",
+        "MSET key value [key value ...]",
     ),
     "persist": HelpEntry(
-        "Remove the expiration time associated with the specified key."
+        "Remove the expiration time associated with the specified key.", "PERSIST key"
     ),
     "pexpire": HelpEntry(
-        "Set a time-to-live (TTL) for the specified key in milliseconds. Automatically remove the key when its expiration time is reached."
+        "Set a time-to-live (TTL) for the specified key in milliseconds.",
+        "PEXPIRE key milliseconds",
     ),
     "ping": HelpEntry(
-        "Test the availability and responsiveness of the server. Return a successful response when the server is reachable."
+        "Test the availability and responsiveness of the server.", "PING"
     ),
     "pttl": HelpEntry(
-        "Return the remaining time-to-live (TTL) of the specified key in milliseconds. Return the appropriate status value when the key does not exist or has no expiration."
+        "Return the remaining time-to-live (TTL) of the specified key in milliseconds.",
+        "PTTL key",
     ),
     "rename": HelpEntry(
-        "Rename an existing key to the specified destination key. Replace the destination key if it already exists."
+        "Rename an existing key to the specified destination key.", "RENAME key newkey"
     ),
     "serverinfo": HelpEntry(
-        "Return general information about the server instance. Include server identification, version, runtime, and other relevant operational details."
+        "Return general information about the server instance.", "SERVERINFO"
     ),
-    "server_time": HelpEntry(
-        "Return the current server time. Provide the timestamp using the server's supported time representation."
-    ),
+    "server_time": HelpEntry("Return the current server time.", "TIME"),
     "set": HelpEntry(
-        "Assign the specified value to the specified key. Replace the existing value and expiration settings associated with the key."
+        "Assign the specified value to the specified key. Replace the existing value and expiration settings.",
+        "SET key value",
     ),
     "setnx": HelpEntry(
-        "Set the specified value only when the specified key does not already exist. Return a status indicating whether the assignment was successful."
+        "Set the specified value only when the specified key does not already exist.",
+        "SETNX key value",
     ),
     "settyped": HelpEntry(
-        "Assign the specified value and an explicit data type to the specified key. Replace the existing value and its associated type when the key already exists."
+        "Assign the specified value and an explicit data type to the specified key.",
+        "SETTYPED key type value",
     ),
     "size": HelpEntry(
-        "Return the total number of key-value pairs currently stored in the database. Exclude expired keys from the reported count."
+        "Return the total number of key-value pairs currently stored in the database.",
+        "DBSIZE",
     ),
     "strlen": HelpEntry(
-        "Return the length of the string value associated with the specified key. Return zero when the key does not exist."
+        "Return the length of the string value associated with the specified key.",
+        "STRLEN key",
     ),
     "ttl": HelpEntry(
-        "Return the remaining time-to-live (TTL) of the specified key in seconds. Return the appropriate status value when the key does not exist or has no expiration."
+        "Return the remaining time-to-live (TTL) of the specified key in seconds.",
+        "TTL key",
     ),
     "typeof": HelpEntry(
-        "Return the data type associated with the specified key. Return a null response when the key does not exist."
+        "Return the data type associated with the specified key.", "TYPEOF key"
     ),
     "hset": HelpEntry(
-        "Assign fields and the values to a hash key. Return an error when the key is not a hash."
+        "Assign fields and values to a hash key.",
+        "HSET key field value [field value ...]",
     ),
-    "hget": HelpEntry(""),
+    "hget": HelpEntry("Retrieve a field of a hash key.", "HGET key field"),
+    "hmget": HelpEntry(
+        "Retrieve multiple fields of a hash key.", "HMGET key field [field ...]"
+    ),
+    "hgetall": HelpEntry("Retrieve fields and values of a hash key.", "HGETALL key"),
+    "hdel": HelpEntry("Remove a field from a hash key.", "HDEL key field"),
+    "hexists": HelpEntry("Return 1 if a field exists.", "HEXISTS key field"),
+    "hkeys": HelpEntry("Retrieve all fields of a hash key.", "HKEYS key"),
+    "hvals": HelpEntry("Retrieve all values of a hash key.", "HVALS key"),
+    "hlen": HelpEntry("Retrieve the length of a hash key.", "HLEN key"),
+    "hincrby": HelpEntry(
+        "Increment a field of a hash key by an amount.", "HINCRBY key field increment"
+    ),
+    "lpush": HelpEntry(
+        "Append values to the beginning of a list.", "LPUSH key value [value ...]"
+    ),
+    "rpush": HelpEntry(
+        "Append values to the end of a list.", "RPUSH key value [value ...]"
+    ),
+    "lpop": HelpEntry("Remove and return the first value of a list.", "LPOP key"),
+    "rpop": HelpEntry("Remove and return the last value of a list.", "RPOP key"),
+    "lgetall": HelpEntry("Retrieve all values of a list.", "LGETALL key"),
+    "lrange": HelpEntry("Retrieve sliced segments of a list.", "LRANGE key start stop"),
+    "llen": HelpEntry("Retrieve the length of a list.", "LLEN key"),
+    "lindex": HelpEntry("Retrieve a value by list index.", "LINDEX key index"),
+    "lset": HelpEntry("Insert a value at a list index.", "LSET key index value"),
+    "lrem": HelpEntry("Remove matching values from a list.", "LREM key count value"),
+    "ltrim": HelpEntry("Keep only the sliced part of a list.", "LTRIM key start stop"),
+    "shutdown": HelpEntry("Shutdown the server.", "SHUTDOWN"),
 }
 
 
@@ -148,6 +202,7 @@ def format_table(
 
 
 def query(key: str):
+    key = key.strip().lower()
     if key == "all":
         return helpdesk.items()
     entry = helpdesk.get(key)
@@ -165,8 +220,15 @@ def print_query(key: str):
         print(f"Command {key!r} not found")
         return
     if isinstance(x, HelpEntry):
-        rows = [(key, x.doc)]
+        syntax = x.syntax if x.syntax != "<unavailable>" else key.upper()
+        rows = [(syntax, x.doc)]
     else:
-        rows = [(k, v.doc) for k, v in x]
+        rows = [
+            (
+                v.syntax if v.syntax != "<unavailable>" else k.upper(),
+                v.doc,
+            )
+            for k, v in x
+        ]
 
     print(format_table(rows))

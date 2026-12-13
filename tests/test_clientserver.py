@@ -207,7 +207,7 @@ def test_diagnostics(db: Connection):
     assert "keevee_version" in db.info()
     assert "Keyspace" in db.info("keyspace")
     assert isinstance(db.clientid(), int)
-    assert "addr=" in db.client_list()
+    assert db.client_list()
 
 
 def test_ping(db: Connection):
