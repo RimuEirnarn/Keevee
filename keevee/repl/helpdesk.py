@@ -62,6 +62,7 @@ helpdesk: dict[str, HelpEntry] = {
     "getset": HelpEntry(
         "Retrieve the current value associated with the specified key and replace it with a new value.",
         "GETSET key value",
+        ("setex",),
     ),
     "incr": HelpEntry(
         "Increment the integer value stored at the specified key by one.", "INCR key"

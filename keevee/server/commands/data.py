@@ -52,6 +52,7 @@ def make_setnx(key: str, value: str):
 
 
 @register("getset")
+@register("setex")
 def make_getset(key: str, value: str):
     res = operations.getset(key, value).unwrap()
     return None if not res else unwrap_entry(res)
