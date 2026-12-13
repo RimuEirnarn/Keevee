@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from keevee.engine import kind
 from keevee.engine.basic import Entry, TypedValue, kind_casting
 from keevee.engine.operations.common import atomic
 from keevee.engine.store import store
@@ -9,7 +10,7 @@ from keevee.protocol.types import NotFound
 from keevee.utils import Error, Ok, Result, is_error
 
 type Hash = dict[str, TypedValue]
-default_entry = Entry("none", None)
+default_entry = Entry(kind.NONE, None)
 
 
 def retrieve_hash(key: str) -> Result[Hash, ValueError | TypeError]:
@@ -31,8 +32,8 @@ def hset(key: str, *pairs: Any) -> Result[str, ValueError]:
     past = store.fetch_live(key)
     if not past:
         data = {}
-        store.put(key, Entry("hash", data))
-    elif past.kind == "hash":
+        store.put(key, Entry(kind.HASH, data))
+    elif past.kind == kind.HASH:
         data = past.value
     else:
         return Error(ValueError("Cannot overwrite existing key, unset first"))
@@ -129,7 +130,7 @@ def hincrby(key: str, field: str, value: int):
     if is_error(result):
         return result
     past = result.unwrap()
-    if past.get(field, default_entry).kind != "integer":
+    if past.get(field, default_entry).kind != kind.INTEGER:
         return Error(TypeError("Type must be integer"))
     x: Entry = past.get(field)  # type: ignore
     x.value += value

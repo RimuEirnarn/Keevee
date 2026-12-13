@@ -1,5 +1,6 @@
 from typing import Any, Literal
 
+from keevee.engine import kind
 from keevee.engine.basic import Entry, TypedValue, kind_casting
 from keevee.engine.operations.common import atomic
 from keevee.engine.store import store
@@ -7,7 +8,7 @@ from keevee.protocol.types import NotFound
 from keevee.utils import Error, Ok, Result, is_error
 
 type Array = list[TypedValue]
-default_entry = Entry("none", None)
+default_entry = Entry(kind.NONE, None)
 
 
 def retrieve_array(key: str) -> Result[Array, ValueError | TypeError]:
@@ -16,7 +17,7 @@ def retrieve_array(key: str) -> Result[Array, ValueError | TypeError]:
     if not entry:
         return Error(ValueError("not found"))
 
-    if entry.kind != "list":
+    if entry.kind != kind.LIST:
         return Error(TypeError("invalid type"))
 
     return Ok(entry.value)
@@ -28,7 +29,7 @@ def retrieve_entry(key: str) -> Result[Entry, ValueError | TypeError]:
     if not entry:
         return Error(ValueError("not found"))
 
-    if entry.kind != "list":
+    if entry.kind != kind.LIST:
         return Error(TypeError("invalid type"))
 
     return Ok(entry)
@@ -39,8 +40,8 @@ def lpush(key: str, *values: Any) -> Result[str, TypeError]:
     past = store.fetch_live(key)
     if not past:
         data: list[Entry] = []
-        store.put(key, Entry("list", data))
-    elif past.kind == "list":
+        store.put(key, Entry(kind.LIST, data))
+    elif past.kind == kind.LIST:
         data = past.value
     else:
         return Error(TypeError("Invalid type"))
@@ -55,8 +56,8 @@ def rpush(key: str, *values: Any) -> Result[str, TypeError]:
     past = store.fetch_live(key)
     if not past:
         data: list[Entry] = []
-        store.put(key, Entry("list", data))
-    elif past.kind == "list":
+        store.put(key, Entry(kind.LIST, data))
+    elif past.kind == kind.LIST:
         data = past.value
     else:
         return Error(TypeError("Invalid type"))

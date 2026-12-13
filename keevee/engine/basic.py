@@ -1,30 +1,11 @@
 from dataclasses import dataclass
 from re import compile as re_compile
-from typing import Any, Literal, Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
-INTEGER = re_compile(r"^[\-]?\d+$")
-FLOAT = re_compile(r"^[\-]?\d+([\.]\d+)")
-type DefaultKind = Literal["string", "blob", "integer", "float", "none"]
-type AllKind = Literal[
-    "string", "blob", "integer", "float", "none", "hash", "list", "set", "sortedset"
-]
-type HashableKind = Literal["string", "integer", "float"]
-type AdvKidn = Literal["hash", "list", "set", "sortedset"]
+from keevee.engine.kind import *
 
-ALL_KIND = (
-    "string",
-    "blob",
-    "integer",
-    "float",
-    "none",
-    "hash",
-    "list",
-    "set",
-    "sortedset",
-)
-DEFAULT_KIND = ALL_KIND[:5]
-HASHABLE_KIND = ("string", "integer", "float")
-ADV_KIND = ALL_KIND[5:]
+INTEGER_PATTERN = re_compile(r"^[\-]?\d+$")
+FLOAT_PATTERN = re_compile(r"^[\-]?\d+([\.]\d+)")
 
 
 @runtime_checkable
@@ -51,9 +32,9 @@ class HashableEntry:
 
 def kind_casting(value: Any):
     if isinstance(value, bytes):
-        return "blob", value
-    if INTEGER.match(value):
-        return "integer", int(value)
-    if FLOAT.match(value):
-        return "float", float(value)
-    return "string", str(value)
+        return BLOB, value
+    if INTEGER_PATTERN.match(value):
+        return INTEGER, int(value)
+    if FLOAT_PATTERN.match(value):
+        return FLOAT, float(value)
+    return STRING, str(value)
