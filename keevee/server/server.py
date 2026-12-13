@@ -6,6 +6,7 @@ from keevee.server.utils import ClientRegistry, ServerStats
 
 if TYPE_CHECKING:
     from keevee.server.handler import KeeveeHandler
+
 T = TypeVar("T", bound=socketserver.BaseRequestHandler)
 
 
