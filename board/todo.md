@@ -276,6 +276,15 @@
 - [x] Implement graceful connection handling during shutdown.
 - [x] Add basic server-side connection and request logging.
 
+## REPL
+
+- [x] REPL General Implementation
+- [x] REPL Imports (you can import from text files as initial/init commands)
+- [x] Output formatting
+- [ ] REPL with colors!
+- [ ] REPL with syntax highlighting
+- [ ] Colored help desk
+
 ## Testing & Documentation
 
 ### Common Testing
