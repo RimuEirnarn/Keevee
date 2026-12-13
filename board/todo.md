@@ -76,6 +76,7 @@
   - [ ] ZLEN `ZLEN key`. Return the size.
   - [ ] ZCOUNT `ZCOUNT key min max`. Count the size within the range.
   - [ ] ZINCRBY `ZINCRBY key amount member`. Increment a member's score.
+  - [ ] Implement SkipList
 
 ## Key Operations
 
