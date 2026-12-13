@@ -13,7 +13,7 @@ from keevee.protocol.reader import (
     bind_map,
 )
 from keevee.protocol.request import read_request
-from keevee.protocol.types import Frame
+from keevee.protocol.types import Frame, NotFound
 from keevee.server.commands._registry import REGISTRY
 from keevee.server.context import (
     ClientContext,
@@ -164,12 +164,17 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
             return bind_frame(data)
         if isinstance(data, (list, tuple)):
             header, payload_data = bind_bulk_response(data)
+            is_all_empty = all(map(lambda x: x is NotFound, data))
             assert isinstance(header, bytes)
             assert isinstance(payload_data, bytes)
+            # NOTE: edge-0003
             if payload_data:
                 response = header + b"\r\n" + payload_data + b"\r\n"
             else:
                 response = header + b"\r\n"
+            if is_all_empty:  # It considered to have a response data
+                response += b"\r\n"
+            print(repr(response))
             return response
         if isinstance(data, dict):
             response = bind_map(data)

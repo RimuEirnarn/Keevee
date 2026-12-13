@@ -9,8 +9,8 @@ from keevee.utils import is_error
 
 
 @register("hset")
-def hset(key: str, field: str, value: str):
-    return to_status(operations.hset(key, field, value))
+def hset(key: str, *pairs: Any):
+    return to_status(operations.hset(key, *pairs))
 
 
 @register("hget")

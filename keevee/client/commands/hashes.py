@@ -1,13 +1,21 @@
 from typing import Any
 
-from keevee.client.commands.common import mcast
+from keevee.client.commands.common import cast
 from keevee.client.types import CommandMixin
 
 
 class HashesMixin(CommandMixin):
-    def hset(self, key: str, field: str, *values: Any):
+    def hset(self, key: str, *kv_pairs: Any):
         """Set a field to a hash"""
-        self.execute("HSET", key, field, *mcast(values))
+        if len(kv_pairs) % 2 != 0:
+            x = ValueError("Expected input arguments to be even-sized")
+            x.add_note(f"Expected: <key>, <value>, ...")
+            raise x
+        xpairs = []
+        for index in range(0, len(kv_pairs), 2):
+            field, value = kv_pairs[index : index + 2]
+            xpairs.extend((field, cast(value)))
+        self.execute("HSET", key, *xpairs)
 
     def hget(self, key: str, field: str):
         """Get a value of a field of a hash key"""
