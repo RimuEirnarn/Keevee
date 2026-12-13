@@ -199,10 +199,12 @@ def format_table(
 
         output.append(f"{indent}{key:<{key_width}}{' ' * gap}{lines[0]}")
 
-        for line in lines[1:]:
-            output.append(f"{indent}{'':<{key_width}}{' ' * gap}{line}")
+        for index, line in enumerate(lines[1:]):
+            suffix = "\n" if index == len(lines) - 2 else ""
+            extra = f"{indent}{'':<{key_width}}{' ' * gap}{line}{suffix}"
             # NOTE: query-0001: Why the hell does this works?
-            output.append(output.pop() + "\n")
+            if extra.strip():
+                output.append(extra)
 
     return "\n".join(output)
 
