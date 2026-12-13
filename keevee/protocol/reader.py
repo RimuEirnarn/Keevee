@@ -173,7 +173,11 @@ class ProtocolReader:
             xdata = []
             if b":" in payload:
                 # uses: string:5,...
-                for typeof, size in parse_bulk_query(array):
+                for index, (typeof, size) in enumerate(parse_bulk_query(array)):
+                    # NOTE: edge-0001, edge-0002
+                    if typeof == "none":
+                        xdata.append(None)
+                        continue
                     if size == -1:
                         xdata.append(None)
                         continue
@@ -181,6 +185,8 @@ class ProtocolReader:
                         raise ConnectionError("Invalid bulk length")
                     server_payload = self.read_exactly(size)
                     xdata.append(type_casting(server_payload, typeof))
+
+                # NOTE: edge-0003
                 if self.read_exactly(2) != b"\r\n":
                     raise ConnectionError("Invalid bulk terminator")
                 if len(xdata) == 1:
