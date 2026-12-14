@@ -12,6 +12,7 @@ import keevee
 from keevee.client.connection import Connection
 from keevee.error import KeeveeError
 from keevee.repl.helpdesk import print_query
+from keevee.repl.color import color, style, bright
 
 __version__ = "0.0.1"
 
@@ -65,12 +66,12 @@ def reconnect_connection(db: Connection | None, host: str, port: int) -> Connect
 def format_result(result: Any) -> str:
     """Format protocol responses for a human-readable terminal."""
     if result is None:
-        return "(nil)"
+        return f"{style.DIM}(nil){style.RESET}"
     if isinstance(result, bytes):
-        return repr(result)
+        return f"{bright.GREEN_FG}{repr(result)}{style.RESET}"
     if isinstance(result, (list, tuple)):
         if not result:
-            return "(empty list)"
+            return f"{style.DIM}(empty list){style.RESET}"
         return "\n".join(
             f"{index}) {format_result(item)}" for index, item in enumerate(result, 1)
         )
@@ -78,9 +79,12 @@ def format_result(result: Any) -> str:
         if not result:
             return "(empty map)"
         return "\n".join(
-            f"{key} -> {format_result(value)}" for key, value in result.items()
+            f"{bright.GREEN_FG}{key}{style.RESET} -> {format_result(value)}" for key, value in result.items()
         )
-    return str(result)
+    if isinstance(result, (int, float)):
+        return f"{color.YELLOW_FG}{result}{style.RESET}"
+
+    return f"{bright.GREEN_FG}{result}{style.RESET}"
 
 
 def print_help(*args: str) -> None:
@@ -138,7 +142,7 @@ def repl(host: str, port: int, init_file: str | None = None) -> None:
 
         while True:
             try:
-                inp = input(f"{host}:{port}> ").strip()
+                inp = input(f"{bright.CYAN_FG}{host}:{port}{style.RESET}> ").strip()
             except EOFError:
                 print()
                 break

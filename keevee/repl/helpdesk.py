@@ -2,6 +2,7 @@ from shutil import get_terminal_size
 from textwrap import wrap
 from typing import NamedTuple
 
+from keevee.repl.color import style, color
 
 class HelpEntry(NamedTuple):
     doc: str
@@ -196,8 +197,16 @@ def format_table(
 
     for key, doc in rows:
         lines = wrap(doc, width=doc_width) or [""]
+        if style.USE_COLOR:
+            skey = (
+                f"{style.BOLD}{color.CYAN_FG}"
+                f"{key:<{key_width}}"
+                f"{style.RESET}"
+            )
+        else:
+            skey = f"{key:<{key_width}}"
 
-        output.append(f"{indent}{key:<{key_width}}{' ' * gap}{lines[0]}")
+        output.append(f"{indent}{skey}{' ' * gap}{lines[0]}")
 
         for index, line in enumerate(lines[1:]):
             suffix = "\n" if index == len(lines) - 2 else ""
