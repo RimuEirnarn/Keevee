@@ -281,9 +281,9 @@
 - [x] REPL General Implementation
 - [x] REPL Imports (you can import from text files as initial/init commands)
 - [x] Output formatting
-- [ ] REPL with colors!
-- [ ] REPL with syntax highlighting
-- [ ] Colored help desk
+- [x] REPL with colors!
+- [x] REPL with syntax highlighting
+- [x] Colored help desk
 
 ## Testing & Documentation
 
