@@ -1,4 +1,4 @@
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from keevee.engine import operations
 from keevee.server.commands._registry import register
@@ -6,9 +6,12 @@ from keevee.server.commands.common import unwrap_entry
 from keevee.server.utils import Status, cast, to_status
 from keevee.utils import Error, is_error, is_ok
 
+if TYPE_CHECKING:
+    from keevee.engine.kind import DefaultKind
+
 
 @register("set")
-def make_set(name: str, value: str):
+def make_set(name: str, value: Any):
     operations.setval(name, value)
     return Status("ok", "ok")
 
@@ -22,7 +25,7 @@ def make_get(name: str):
 
 
 @register("settyped")
-def make_settyped(name: str, typeof: str, value: Any):
+def make_settyped(name: str, typeof: DefaultKind, value: Any):
     res = operations.settyped(name, typeof, value)
     return to_status(res)
 

@@ -24,7 +24,7 @@ def parse_bulk_query(data: list[bytes]) -> list[tuple[str, int]]:
     return x
 
 
-def array_all_string(data) -> TypeGuard[list[str | bytes]]:
+def array_all_string(data) -> TypeGuard[Sequence[str | bytes]]:
     return all(isinstance(x, (str, bytes)) for x in data)
 
 
@@ -47,11 +47,12 @@ def stringify(data: str | bytes | int | float):
     return data
 
 
-def bind_bulk_response(data: Sequence[TypedValue | object] | Sequence[str | bytes]):
+def bind_bulk_response(
+    data: Sequence[TypedValue | object] | Sequence[str | bytes],
+) -> tuple[bytes, bytes]:
     if array_all_string(data):
         return (
-            b"$"
-            + b",".join(tuple(x if isinstance(x, bytes) else x.encode() for x in data)),
+            b"$" + b",".join(x if isinstance(x, bytes) else x.encode() for x in data),
             b"",
         )
     x = b"$"

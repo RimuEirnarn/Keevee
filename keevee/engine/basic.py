@@ -1,8 +1,9 @@
 from dataclasses import dataclass
 from re import compile as re_compile
-from typing import Any, Protocol, runtime_checkable
+from typing import Any, Protocol
 
-from keevee.engine.kind import *
+from keevee.engine import kind
+from keevee.engine.kind import AllKind, HashableKind
 
 INTEGER_PATTERN = re_compile(r"^[\-]?\d+$")
 FLOAT_PATTERN = re_compile(r"^[\-]?\d+([\.]\d+)")
@@ -32,9 +33,9 @@ class HashableEntry:
 
 def kind_casting(value: Any):
     if isinstance(value, bytes):
-        return BLOB, value
+        return kind.BLOB, value
     if INTEGER_PATTERN.match(value):
-        return INTEGER, int(value)
+        return kind.INTEGER, int(value)
     if FLOAT_PATTERN.match(value):
-        return FLOAT, float(value)
-    return STRING, str(value)
+        return kind.FLOAT, float(value)
+    return kind.STRING, str(value)
