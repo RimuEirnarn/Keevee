@@ -1,4 +1,4 @@
-from keevee.server import start_server_cli
+from keevee.server import start_server
 
 if __name__ == "__main__":
-    start_server_cli()
+    start_server()

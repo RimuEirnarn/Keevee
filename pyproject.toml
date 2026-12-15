@@ -14,7 +14,7 @@ maintainers = [
 description = "A yet another in-memory key-value database"
 readme = "README.md"
 license = "PolyForm-Noncommercial-1.0.0"
-license-files = ["LICEN[CS]E.*"]
+license-files = ["LICENSE"]
 keywords = ["database"]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
@@ -34,3 +34,7 @@ keevee-repl = "keevee.repl:repl_cli"
 
 [tool.hatch.version]
 path = "keevee/__init__.py"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["keevee", "keevee.*"]

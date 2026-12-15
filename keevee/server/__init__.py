@@ -1,11 +1,12 @@
 import os
 import sys
 from argparse import ArgumentParser
+from collections.abc import Iterable
 from pathlib import Path
 from subprocess import Popen
 from threading import Thread
 from time import sleep, time
-from typing import Any, Iterable, Literal
+from typing import Any, Literal
 
 import keevee
 from keevee.server.commands._registry import REGISTRY
@@ -13,8 +14,9 @@ from keevee.server.config import DEFAULT_HOST, DEFAULT_PORT, load_config
 from keevee.server.handler import KeeveeHandler
 from keevee.server.logs import LOGGER, configure_logging
 from keevee.server.server import KeeveeServer
-from keevee.server.utils import get_clients, get_server, serverlock, set_server
 from keevee.server.types import LogLevel
+from keevee.server.utils import get_clients, get_server, serverlock, set_server
+
 
 def start_server(
     host: str = "127.0.0.1",
@@ -64,41 +66,6 @@ def start_server(
             set_server(None)
 
 
-def parse_args(argv: Iterable[str] | None = None) -> Any:
-    parser = ArgumentParser("Keevee Server", description="Keevee Server")
-    parser.add_argument(
-        "-H", "--host", default=DEFAULT_HOST, help="Keevee server hostname"
-    )
-    parser.add_argument(
-        "-p", "--port", default=DEFAULT_PORT, type=int, help="Keevee server port"
-    )
-    parser.add_argument(
-        "-d",
-        "--dev",
-        action="store_true",
-        help="watch source files and restart when they change",
-    )
-    parser.add_argument(
-        "-v", "--version", action="version", version=f"%(prog)s {keevee.__version__}"
-    )
-    parser.add_argument(
-        "-l",
-        "--log",
-        type=str,
-        choices=("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL", "unset"),
-        default="unset",
-    )
-    parser.add_argument("-c", "--config", help="Keevee server toml configuration file")
-    return parser.parse_args(argv)
-
-
-def start_server_cli():
-    args = parse_args()
-    start_server(
-        args.host, args.port, dev=args.dev, log_level=args.log, config_file=args.config
-    )
-
-
 def source_fingerprint(root: Path | None = None) -> tuple[tuple[str, int, int], ...]:
     """Return a stable snapshot of Python source files below *root*."""
     if root is None:
@@ -140,6 +107,45 @@ def watch_for_source_changes(
         current = source_fingerprint(root)
         if current != snapshot:
             restart_for_source_change()
+
+
+def parse_args(argv: Iterable[str] | None = None) -> Any:
+    parser = ArgumentParser("Keevee Server", description="Keevee Server")
+    parser.add_argument(
+        "-H", "--host", default=DEFAULT_HOST, help="Keevee server hostname"
+    )
+    parser.add_argument(
+        "-p", "--port", default=DEFAULT_PORT, type=int, help="Keevee server port"
+    )
+    parser.add_argument(
+        "-d",
+        "--dev",
+        action="store_true",
+        help="watch source files and restart when they change",
+    )
+    parser.add_argument(
+        "-v", "--version", action="version", version=f"%(prog)s {keevee.__version__}"
+    )
+    parser.add_argument(
+        "-l",
+        "--log",
+        type=str,
+        choices=("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL", "unset"),
+        default="unset",
+    )
+    parser.add_argument("-c", "--config", help="Keevee server toml configuration file")
+    return parser.parse_args(argv)
+
+
+def start_server_cli():
+    args = parse_args()
+    start_server(
+        args.host or DEFAULT_HOST,
+        args.port or DEFAULT_PORT,
+        dev=args.dev or False,
+        log_level=args.log or "unset",
+        config_file=args.config or "",
+    )
 
 
 __all__ = [

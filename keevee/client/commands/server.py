@@ -1,6 +1,8 @@
 from keevee.client.types import CommandMixin
+from keevee.ext.extmypy import trait
 
 
+@trait
 class ServerMixin(CommandMixin):
     def clear(self):
         """Remove all key-value pairs from the database and return the server response."""

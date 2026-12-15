@@ -2,8 +2,10 @@ from typing import Any
 
 from keevee.client.commands.common import mcast
 from keevee.client.types import CommandMixin
+from keevee.ext.extmypy import trait
 
 
+@trait
 class ListMixin(CommandMixin):
     def lpush(self, key: str, *values: Any) -> bool:
         """Push item(s) at the beginning"""

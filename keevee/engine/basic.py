@@ -8,7 +8,7 @@ INTEGER_PATTERN = re_compile(r"^[\-]?\d+$")
 FLOAT_PATTERN = re_compile(r"^[\-]?\d+([\.]\d+)")
 
 
-@runtime_checkable
+# @runtime_checkable
 class TypedValue(Protocol):
     @property
     def kind(self) -> AllKind: ...

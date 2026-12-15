@@ -1,6 +1,8 @@
 from keevee.client.types import CommandMixin
+from keevee.ext.extmypy import trait
 
 
+@trait
 class KeyExpirityMixin(CommandMixin):
     def expire(self, key: str, time: float):
         """Set the expiration interval for the specified key using the supplied time value in seconds."""

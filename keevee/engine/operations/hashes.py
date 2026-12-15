@@ -31,7 +31,7 @@ def hset(key: str, *pairs: Any) -> Result[str, ValueError]:
         return Error(ValueError("Pairs must come in even length"))
     past = store.fetch_live(key)
     if not past:
-        data = {}
+        data: dict[str, Entry] = {}
         store.put(key, Entry(kind.HASH, data))
     elif past.kind == kind.HASH:
         data = past.value

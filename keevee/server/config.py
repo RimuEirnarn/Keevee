@@ -2,7 +2,7 @@ import tomllib
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from keevee.server.types import LogLevel, FileMode
+from keevee.server.types import FileMode, LogLevel
 
 type AcceptedHandlerType = Literal["file", "stream", "rotating"]
 
@@ -43,7 +43,14 @@ DEFAULT_LOGGING_CONFIG = {
     "handlers": [{"type": "stream", "stream": "stderr"}],
 }
 
-DEFAULT_SERVER_CONFIG = ServerConfig(logging=LoggingConfig(**DEFAULT_LOGGING_CONFIG))
+DEFAULT_SERVER_CONFIG = ServerConfig(
+    logging=LoggingConfig(
+        level=DEFAULT_LOG_LEVEL,
+        format=DEFAULT_LOG_FORMAT,
+        dateformat=DEFAULT_LOG_DATEFORMAT,
+        handlers=[{"type": "stream", "stream": "stderr"}],
+    )
+)
 
 
 def load_config(path: str) -> ServerConfig:

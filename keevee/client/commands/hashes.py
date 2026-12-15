@@ -2,8 +2,10 @@ from typing import Any
 
 from keevee.client.commands.common import cast
 from keevee.client.types import CommandMixin
+from keevee.ext.extmypy import trait
 
 
+@trait
 class HashesMixin(CommandMixin):
     def hset(self, key: str, *kv_pairs: Any):
         """Set a field to a hash"""
@@ -11,7 +13,7 @@ class HashesMixin(CommandMixin):
             x = ValueError("Expected input arguments to be even-sized")
             x.add_note(f"Expected: <key>, <value>, ...")
             raise x
-        xpairs = []
+        xpairs: list[Any] = []
         for index in range(0, len(kv_pairs), 2):
             field, value = kv_pairs[index : index + 2]
             xpairs.extend((field, cast(value)))

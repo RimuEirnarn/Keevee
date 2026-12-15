@@ -33,7 +33,7 @@ def clients_info():
 
 def server_memory():
     try:
-        ramusage = get_memory_usage()["peak_rss"]
+        ramusage: float | int = get_memory_usage()["peak_rss"]
     except NotImplementedError:
         ramusage = 0
     keys = len(operations.keys().unwrap())
@@ -80,9 +80,7 @@ def make_size():
 @register("serverinfo")
 def server_info():
     server = keevee.server.get_server()
-    response = (
-        f"PID {getpid()} | server {server.server_address[0]}:{server.server_address[1]}"
-    )
+    response = f"PID {getpid()} | server {server.server_address[0]!r}:{server.server_address[1]}"
     return Status("ok", response)
 
 

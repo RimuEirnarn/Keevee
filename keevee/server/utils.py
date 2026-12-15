@@ -40,7 +40,7 @@ class Status:
 
 @dataclass(slots=True)
 class ServerStats:
-    started_at: float = field(default_factory=time)
+    started_at: float | int = field(default_factory=time)
     total_connections_received: int = 0
     total_commands_processed: int = 0
 

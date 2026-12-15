@@ -2,7 +2,7 @@ class NoSuchCommandError(ValueError):
     """Command X does not exists"""
 
 
-class UnwrapError(RuntimeError):
+class UnwrapError(Exception):
     """Unwrapping for a different result"""
 
 

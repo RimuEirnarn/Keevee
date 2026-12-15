@@ -1,10 +1,14 @@
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from keevee.engine.basic import DEFAULT_KIND, Entry, kind_casting
+from keevee.engine.basic import Entry, kind_casting
+from keevee.engine.kind import DEFAULT_KIND
 from keevee.engine.operations.common import atomic
 from keevee.engine.store import store
 from keevee.protocol.types import NotFound
 from keevee.utils import Error, Ok, Result
+
+if TYPE_CHECKING:
+    from keevee.engine.kind import DefaultKind
 
 
 @atomic
@@ -31,7 +35,7 @@ def setval(key: str, value: Any):
 
 
 @atomic
-def settyped(key: str, typed: str, value: Any):
+def settyped(key: str, typed: DefaultKind, value: Any):
     typev, xval = kind_casting(value)
     if (
         not typev == typed
@@ -45,6 +49,7 @@ def settyped(key: str, typed: str, value: Any):
         assert typed in ("string", "blob", "integer", "float")
     except AssertionError as e:
         return Error(e)
+
     store.put(key, entry=Entry(typed, xval))
     return Ok("ok")
 

@@ -174,7 +174,6 @@ class KeeveeHandler(socketserver.StreamRequestHandler):
                 response = header + b"\r\n"
             if is_all_empty:  # It considered to have a response data
                 response += b"\r\n"
-            print(repr(response))
             return response
         if isinstance(data, dict):
             response = bind_map(data)

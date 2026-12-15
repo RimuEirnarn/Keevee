@@ -1,6 +1,8 @@
 from keevee.client.types import CommandMixin
+from keevee.ext.extmypy import trait
 
 
+@trait
 class KeysMixin(CommandMixin):
     def delete(self, *keys: str):
         """Delete the specified keys and return True when the server response is equal to 'ok'."""

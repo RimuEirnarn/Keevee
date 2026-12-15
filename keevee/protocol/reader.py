@@ -135,9 +135,9 @@ class ProtocolReader:
         if prefix == b"*":
             typeof = "blob"
             if b":" in payload:
-                typeof, length = payload.split(b":", 1)
-                typeof = typeof.decode()
-                length = int(length)
+                typeof_raw, length_raw = payload.split(b":", 1)
+                typeof = typeof_raw.decode()
+                length = int(length_raw)
             else:
                 length = int(payload)
             xdata = []

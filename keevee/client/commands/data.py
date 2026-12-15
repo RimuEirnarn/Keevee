@@ -1,11 +1,13 @@
-from typing import Any, Sequence
+from typing import Any, Sequence, Type
 
 from keevee.client.commands.common import cast
 from keevee.client.types import CommandMixin
 from keevee.error import KeeveeError
+from keevee.ext.extmypy import trait
 from keevee.protocol.types import Blob
 
 
+@trait
 class DataMixin(CommandMixin):
     def set(self, name: str, value: str | int | float | Blob | bytes):
         """Set the value associated with the specified key. Replace the existing value when the key is already present."""
@@ -36,7 +38,7 @@ class DataMixin(CommandMixin):
 
     def mset(self, *pairs: tuple[str, Any]):
         """Set multiple key-value pairs in one request. Replace the existing values associated with the specified keys."""
-        bare = []
+        bare: list[Any] = []
         for pair in pairs:
             bare.extend((pair[0], cast(pair[1])))
         self.execute("MSET", *bare)
