@@ -157,10 +157,10 @@ class ProtocolReader:
             subprefixes = payload.split(b",")
             for subprefix in subprefixes:
                 # NOTE: Example string:4:2
-                kind, klen, vlen = subprefix.split(b":", 2)
-                kind = kind.decode()
-                klen = int(klen)
-                vlen = int(vlen)
+                kind_raw, klen_raw, vlen_raw = subprefix.split(b":", 2)
+                kind = kind_raw.decode()
+                klen = int(klen_raw)
+                vlen = int(vlen_raw)
                 key = self.read_exactly(klen)
                 value = self.read_exactly(vlen)
                 xmap[key.decode()] = type_casting(value, kind)
