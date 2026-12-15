@@ -13,7 +13,7 @@ def format_result(result: Any) -> str:
     if result is None:
         return f"{style.DIM}(nil){style.RESET}"
     if isinstance(result, bytes):
-        return f"{bright.GREEN_FG}{result}{style.RESET}"
+        return f"{bright.GREEN_FG}{result!r}{style.RESET}"
     if isinstance(result, (list, tuple)):
         if not result:
             return f"{style.DIM}(empty list){style.RESET}"
