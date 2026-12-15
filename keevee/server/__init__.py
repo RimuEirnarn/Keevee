@@ -14,14 +14,12 @@ from keevee.server.handler import KeeveeHandler
 from keevee.server.logs import LOGGER, configure_logging
 from keevee.server.server import KeeveeServer
 from keevee.server.utils import get_clients, get_server, serverlock, set_server
-
+from keevee.server.types import LogLevel
 
 def start_server(
     host: str = "127.0.0.1",
     port: int = 6371,
-    log_level: Literal[
-        "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL", "unset"
-    ] = "unset",
+    log_level: LogLevel | Literal["unset"] = "unset",
     config_file: str = "",
     dev: bool = False,
 ):
