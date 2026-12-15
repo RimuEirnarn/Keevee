@@ -2,15 +2,17 @@ import tomllib
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
+from keevee.server.types import LogLevel, FileMode
+
 type AcceptedHandlerType = Literal["file", "stream", "rotating"]
 
-DEFAULT_HOST = "127.0.0.1"
-DEFAULT_PORT = 6371
-DEFAULT_LOG_LEVEL = "INFO"
-DEFAULT_LOG_FORMAT = "%(asctime)s %(levelname)s [%(name)s] %(message)s"
-DEFAULT_LOG_DATEFORMAT = "%Y-%m-%d %H:%M:%S"
-DEFAULT_LOG_STREAM_TARGET = "stderr"
-DEFAULT_LOG_FILE_MODE = "a"
+DEFAULT_HOST: str = "127.0.0.1"
+DEFAULT_PORT: int = 6371
+DEFAULT_LOG_LEVEL: LogLevel = "INFO"
+DEFAULT_LOG_FORMAT: str = "%(asctime)s %(levelname)s [%(name)s] %(message)s"
+DEFAULT_LOG_DATEFORMAT: str = "%Y-%m-%d %H:%M:%S"
+DEFAULT_LOG_STREAM_TARGET: str = "stderr"
+DEFAULT_LOG_FILE_MODE: FileMode = "a"
 DEFAULT_LOG_FILE_ENCODING = "utf-8"
 DEFAULT_LOG_ROTATING_MAX_BYTES = 10_485_760
 DEFAULT_LOG_ROTATING_BACKUP_COUNT = 5
@@ -21,7 +23,7 @@ DEFAULT_LOG_TIMED_BACKUP_COUNT = 7
 
 @dataclass(slots=True)
 class LoggingConfig:
-    level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = DEFAULT_LOG_LEVEL
+    level: LogLevel = DEFAULT_LOG_LEVEL
     format: str = DEFAULT_LOG_FORMAT
     dateformat: str = DEFAULT_LOG_DATEFORMAT
     handlers: list[dict[str, Any]] = field(default_factory=list)
@@ -44,13 +46,13 @@ DEFAULT_LOGGING_CONFIG = {
 DEFAULT_SERVER_CONFIG = ServerConfig(logging=LoggingConfig(**DEFAULT_LOGGING_CONFIG))
 
 
-def load_config(path: str):
+def load_config(path: str) -> ServerConfig:
     if path == "":
         return DEFAULT_SERVER_CONFIG
     with open(path, "rb") as f:
         data = tomllib.load(f)
 
-    config = ServerConfig(
+    config: ServerConfig = ServerConfig(
         host=data.get("host", DEFAULT_HOST),
         port=data.get("port", DEFAULT_PORT),
         logging=LoggingConfig(**data.get("logging", DEFAULT_LOGGING_CONFIG)),

@@ -137,7 +137,7 @@ def repl(host: str, port: int, init_file: str | None = None) -> None:
                     print(f"Reconnected to Keevee at {host}:{port}.")
                 except (KeeveeError, ConnectionError, OSError) as exc:
                     db = None
-                    print(f"ERR: cannot reconnect to {host}:{port}: {exc}")
+                    print(f"{color.RED_FG}ERR{style.RESET}: cannot reconnect to {host}:{port}: {exc}")
                 continue
 
             local_ret = ReturnEnum.PASS
@@ -155,10 +155,10 @@ def repl(host: str, port: int, init_file: str | None = None) -> None:
                 result = db.execute(*args)
                 print(format_result(result))
             except KeeveeError as exc:
-                print(f"ERR: {exc}")
+                print(f"{color.RED_FG}ERR{style.RESET}: {exc}")
             except (BrokenPipeError, ConnectionError, OSError) as exc:
                 db = None
-                print(f"ERR: connection failed: {exc}")
+                print(f"{color.RED_FG}ERR{style.RESET}: connection failed: {exc}")
 
             if (
                 command.lower() == "shutdown"

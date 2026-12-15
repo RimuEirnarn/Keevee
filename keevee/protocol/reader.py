@@ -16,10 +16,10 @@ def parse_bulk_query(data: list[bytes]) -> list[tuple[str, int]]:
         > $string:5,none:0,integer:4"""
     x: list[tuple[str, int]] = []
     for val in data:
-        val = val.decode()
-        if not ":" in val:
+        nval = val.decode()
+        if not ":" in nval:
             raise ProtocolError("Cannot parse without type and length declaration")
-        typeof, size = val.split(":")
+        typeof, size = nval.split(":")
         x.append((typeof, int(size)))
     return x
 
