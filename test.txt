@@ -2,4 +2,5 @@ clear
 lpush onlines Rimu Cyrene Lilith
 rpush onlines Nihilux Phainon Venti
 lgetall onlines
+hset user:0 name Rimu level 80 path Elation type Ice
 exit
