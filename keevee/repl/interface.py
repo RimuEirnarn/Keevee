@@ -30,6 +30,8 @@ def read_execute(db: Connection, path: str):
         data = tuple(a.strip() for a in f.readlines())
     for line in data:
         tokens = split(line)
+        if tokens[0][0] == "#":
+            return ReturnEnum.PASS
         if tokens[0].lower() == "exit":
             return ReturnEnum.EXIT
         print(f"[IMPORT] >>> {line}")
