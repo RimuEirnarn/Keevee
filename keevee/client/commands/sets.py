@@ -28,3 +28,7 @@ class SetsMixin(CommandMixin):
     def slen(self, key: str) -> int:
         """Return length of a set"""
         return self.execute("SLEN", key)
+
+    def spop(self, key: str) -> Any:
+        """Remove and return a random member"""
+        return self.execute("SPOP", key)

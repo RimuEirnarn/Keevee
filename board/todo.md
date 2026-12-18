@@ -60,7 +60,7 @@
   - [x] SMEMBERS `SMEMBERS key`. Retrieve all members.
   - [x] SISMEMBER `SISMEMBER key value`. Check whether a member exists.
   - [x] SLEN `SLEN key`. Return the length/count.
-  - [ ] SPOP `SPOP key`. Remove and return a random member.
+  - [x] SPOP `SPOP key`. Remove and return a random member.
   - [ ] SRANDMEM `SRANDMEM`. Return a random member.
   - [ ] SUNION `SUNION key ...`. Return the union of sets.
   - [ ] SINTER `SINTER key ...`. Return the intersection.

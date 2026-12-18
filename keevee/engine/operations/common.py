@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from functools import wraps
-from typing import ParamSpec, TypeVar
+from random import SystemRandom
+from typing import ParamSpec, Sequence, TypeVar
 
 from keevee.engine.store import store
 
@@ -16,3 +17,8 @@ def atomic(fn: Callable[P, R]):
             return fn(*args, **kwargs)
 
     return wrapper
+
+
+def randchoice[T](seq: Sequence[T]) -> T:
+    sysrand = SystemRandom()
+    return sysrand.choice(seq)

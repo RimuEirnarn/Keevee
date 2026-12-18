@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any
 
 from keevee.engine import kind
 from keevee.engine.basic import (
@@ -8,7 +8,7 @@ from keevee.engine.basic import (
     hashable_kind_casting,
     kind_casting,
 )
-from keevee.engine.operations.common import atomic
+from keevee.engine.operations.common import atomic, randchoice
 from keevee.engine.store import store
 from keevee.protocol.types import NotFound
 from keevee.utils import Error, Ok, Result, is_error
@@ -102,3 +102,14 @@ def setlength(key: str) -> Result[int, CommonError]:
     if is_error(past):
         return past
     return Ok(len(past.unwrap()))
+
+
+@atomic
+def setrandpop(key: str) -> Result[HashableEntry, CommonError]:
+    past = retrieve_array(key)
+    if is_error(past):
+        return past
+    data = past.unwrap()
+    val = randchoice(tuple(data))
+    data.discard(val)
+    return Ok(val)

@@ -38,3 +38,11 @@ def setlength(key: str):
     if is_error(data):
         return to_status(data)
     return data.unwrap()
+
+
+@register("spop")
+def setrandpop(key: str):
+    data = operations.setrandpop(key)
+    if is_error(data):
+        return to_status(data)
+    return unwrap_entry(data)
