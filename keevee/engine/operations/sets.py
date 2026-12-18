@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeIs
 
 from keevee.engine import kind
 from keevee.engine.basic import (
@@ -18,6 +18,12 @@ if TYPE_CHECKING:
 
 type SetArray = set[HashableEntry]
 default_entry = Entry(kind.NONE, None)
+
+
+def any_error(
+    array: tuple[Result[SetArray, CommonError], ...],
+) -> TypeIs[tuple[Error[CommonError], ...]]:
+    return any(map(lambda x: is_error(x), array))
 
 
 def retrieve_array(key: str) -> Result[SetArray, CommonError]:
@@ -122,3 +128,13 @@ def srandmem(key: str) -> Result[HashableEntry, CommonError]:
         return past
     data = past.unwrap()
     return Ok(randchoice(tuple(data)))
+
+
+@atomic
+def sunion(*keys: str) -> Result[tuple[HashableEntry, ...], ValueError]:
+    pasts = tuple(retrieve_array(key) for key in keys)
+    if any_error(pasts):
+        return Error(ValueError("One of the key is invalid"))
+    base, *sets = tuple(past.unwrap() for past in pasts)
+    final = base.union(*sets)
+    return Ok(tuple(final))

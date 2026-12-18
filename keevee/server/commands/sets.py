@@ -54,3 +54,11 @@ def setrandom(key: str):
     if is_error(data):
         return to_status(data)
     return unwrap_entry(data)
+
+
+@register("sunion")
+def sunion(*keys: str):
+    data = operations.sunion(*keys)
+    if is_error(data):
+        return to_status(data)
+    return data.unwrap()

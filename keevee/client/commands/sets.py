@@ -36,3 +36,7 @@ class SetsMixin(CommandMixin):
     def srandmem(self, key: str) -> Any:
         """Return a random member"""
         return self.execute("SRANDMEM", key)
+
+    def sunion(self, *keys: str) -> Any:
+        """Return the union of given sets"""
+        return self.execute("SUNION", *keys)
