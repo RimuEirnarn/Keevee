@@ -6,11 +6,11 @@ try:
 except ImportError:
     pass
 
-from keevee.error import KeeveeError
 from keevee.client.connection import Connection
+from keevee.error import KeeveeError
+from keevee.repl.color import bright, color, style
 from keevee.repl.helpdesk import print_query
-from keevee.repl.color import style, color, bright
-from keevee.repl.renderer import format_result, clear_screen
+from keevee.repl.renderer import clear_screen, format_result
 
 REPL_COMMANDS = ("exit", "quit", "help", "clear", "history", "reconnect")
 
@@ -31,7 +31,7 @@ def read_execute(db: Connection, path: str):
     for line in data:
         tokens = split(line)
         if tokens[0][0] == "#":
-            return ReturnEnum.PASS
+            continue
         if tokens[0].lower() == "exit":
             return ReturnEnum.EXIT
         print(f"[IMPORT] >>> {line}")
@@ -60,6 +60,7 @@ def reconnect_connection(db: Connection | None, host: str, port: int) -> Connect
     """Close a dead or existing connection and try to connect again."""
     return reconnect(host, port, db)
 
+
 def print_help(*args: str) -> None:
     if args:
         cmd = " ".join(args)
@@ -72,7 +73,6 @@ def print_help(*args: str) -> None:
     print("  reconnect       Reconnect to the Keevee server")
     print("  exit, quit      Close the REPL")
     print("\nAny other input is sent directly to the Keevee server.")
-
 
 
 def dispatch_repl_command(command: str, args: list[str], history: list[str]):
@@ -110,7 +110,9 @@ def repl(host: str, port: int, init_file: str | None = None) -> None:
 
         while True:
             try:
-                inp = input(f"\001{bright.CYAN_FG}\002{host}:{port}\001{style.RESET}\002> ").strip()
+                inp = input(
+                    f"\001{bright.CYAN_FG}\002{host}:{port}\001{style.RESET}\002> "
+                ).strip()
             except EOFError:
                 print()
                 break
@@ -133,13 +135,17 @@ def repl(host: str, port: int, init_file: str | None = None) -> None:
                 continue
 
             command = args[0].lower()
+            if command[0] == "#":
+                continue
             if command == "reconnect":
                 try:
                     db = reconnect_connection(db, host, port)
                     print(f"Reconnected to Keevee at {host}:{port}.")
                 except (KeeveeError, ConnectionError, OSError) as exc:
                     db = None
-                    print(f"{color.RED_FG}ERR{style.RESET}: cannot reconnect to {host}:{port}: {exc}")
+                    print(
+                        f"{color.RED_FG}ERR{style.RESET}: cannot reconnect to {host}:{port}: {exc}"
+                    )
                 continue
 
             local_ret = ReturnEnum.PASS
@@ -176,4 +182,3 @@ def repl(host: str, port: int, init_file: str | None = None) -> None:
     finally:
         if db is not None:
             db.close()
-
