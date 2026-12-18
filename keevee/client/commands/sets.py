@@ -32,3 +32,7 @@ class SetsMixin(CommandMixin):
     def spop(self, key: str) -> Any:
         """Remove and return a random member"""
         return self.execute("SPOP", key)
+
+    def srandmem(self, key: str) -> Any:
+        """Return a random member"""
+        return self.execute("SRANDMEM", key)

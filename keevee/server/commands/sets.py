@@ -46,3 +46,11 @@ def setrandpop(key: str):
     if is_error(data):
         return to_status(data)
     return unwrap_entry(data)
+
+
+@register("srandmem")
+def setrandom(key: str):
+    data = operations.srandmem(key)
+    if is_error(data):
+        return to_status(data)
+    return unwrap_entry(data)

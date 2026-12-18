@@ -113,3 +113,12 @@ def setrandpop(key: str) -> Result[HashableEntry, CommonError]:
     val = randchoice(tuple(data))
     data.discard(val)
     return Ok(val)
+
+
+@atomic
+def srandmem(key: str) -> Result[HashableEntry, CommonError]:
+    past = retrieve_array(key)
+    if is_error(past):
+        return past
+    data = past.unwrap()
+    return Ok(randchoice(tuple(data)))

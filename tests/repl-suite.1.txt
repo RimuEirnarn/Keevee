@@ -4,5 +4,6 @@ smembers onlines
 sismember onlines Rimu
 sismember onlines Nihilux
 slen onlines
-spop onlines
+# spop onlines
+srandmem onlines
 exit
