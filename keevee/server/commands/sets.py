@@ -24,3 +24,9 @@ def setmembers(key: str):
     if is_error(data):
         return to_status(data)
     return tuple(data.unwrap())
+
+
+@register("sismember")
+def setismember(key: str, value: Any):
+    data = operations.setismember(key, value)
+    return to_status(data)

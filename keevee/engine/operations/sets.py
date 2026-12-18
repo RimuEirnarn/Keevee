@@ -1,7 +1,13 @@
 from typing import TYPE_CHECKING, Any, Literal
 
 from keevee.engine import kind
-from keevee.engine.basic import Entry, HashableEntry, TypedValue, kind_casting
+from keevee.engine.basic import (
+    Entry,
+    HashableEntry,
+    TypedValue,
+    hashable_kind_casting,
+    kind_casting,
+)
 from keevee.engine.operations.common import atomic
 from keevee.engine.store import store
 from keevee.protocol.types import NotFound
@@ -49,8 +55,14 @@ def setadd(key: str, *members: Any) -> Result[str, CommonError]:
     else:
         # assert isinstance(past, Ok)
         data: SetArray = past.unwrap().value
-    data.update(members)
-    return Ok("set")
+    try:
+        xmem: list[HashableEntry] = [
+            HashableEntry(*hashable_kind_casting(member)) for member in members
+        ]
+        data.update(xmem)
+        return Ok("set")
+    except ValueError as e:
+        return Error(e)
 
 
 @atomic
@@ -70,3 +82,15 @@ def setmembers(key: str) -> Result[tuple[HashableEntry, ...], CommonError]:
     if is_error(past):
         return past
     return Ok(tuple(past.unwrap()))
+
+
+@atomic
+def setismember(key: str, value: Any) -> Result[str, CommonError]:
+    past = retrieve_array(key)
+    if is_error(past):
+        return past
+    try:
+        xval = HashableEntry(*hashable_kind_casting(value))
+    except ValueError as e:
+        return Error(e)
+    return Ok("exists" if xval in past.unwrap() else "not exists")

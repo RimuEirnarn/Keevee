@@ -39,3 +39,13 @@ def kind_casting(value: Any):
     if FLOAT_PATTERN.match(value):
         return kind.FLOAT, float(value)
     return kind.STRING, str(value)
+
+
+def hashable_kind_casting(value: Any) -> tuple[kind.HashableKind, str | int | float]:
+    if isinstance(value, bytes):
+        raise ValueError("Not hashable object")
+    if INTEGER_PATTERN.match(value):
+        return kind.INTEGER, int(value)
+    if FLOAT_PATTERN.match(value):
+        return kind.FLOAT, float(value)
+    return kind.STRING, str(value)

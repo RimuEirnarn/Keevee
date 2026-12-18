@@ -20,3 +20,7 @@ class SetsMixin(CommandMixin):
     def smembers(self, key: str) -> tuple[Any, ...]:
         """Return members of a set"""
         return tuple(self.execute("SMEMBERS", key))
+
+    def sismember(self, key: str, value: Any) -> bool:
+        """Return true if value exists in a set"""
+        return self.execute("SISMEMBER", key, value) == "exists"

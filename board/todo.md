@@ -57,8 +57,8 @@
 - [ ] Set Implementation
   - [x] SADD `SADD key member ...`. Add members
   - [x] SREM `SREM key member ...`. Remove members.
-  - [ ] SMEMBERS `SMEMBERS key`. Retrieve all members.
-  - [ ] SISMEMBER `SISMEMBER key value`. Check whether a member exists.
+  - [x] SMEMBERS `SMEMBERS key`. Retrieve all members.
+  - [x] SISMEMBER `SISMEMBER key value`. Check whether a member exists.
   - [ ] SLEN `SLEN key`. Return the length/count.
   - [ ] SPOP `SPOP key`. Remove and return a random member.
   - [ ] SRANDMEM `SRANDMEM`. Return a random member.

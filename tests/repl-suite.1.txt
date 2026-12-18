@@ -1,0 +1,6 @@
+clear
+sadd onlines Rimu Cyrene
+smembers onlines
+sismember onlines Rimu
+sismember onlines Nihilux
+exit
