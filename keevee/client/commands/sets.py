@@ -11,4 +11,8 @@ from keevee.protocol.types import Blob
 class SetsMixin(CommandMixin):
     def sadd(self, key: str, *members: Any):
         """Add members to a set"""
-        self.execute(key, *members)
+        self.execute("SADD", key, *members)
+
+    def srem(self, key: str, *members: Any):
+        """Remove members from a set"""
+        self.execute("SREM", key, *members)

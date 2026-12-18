@@ -11,3 +11,8 @@ from keevee.utils import is_error, is_ok
 @register("sadd")
 def setadd(key: str, *members: Any):
     return to_status(operations.setadd(key, *members))
+
+
+@register("srem")
+def setrem(key: str, *members: Any):
+    return to_status(operations.setremove(key, *members))
