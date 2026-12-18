@@ -3,4 +3,5 @@ sadd onlines Rimu Cyrene
 smembers onlines
 sismember onlines Rimu
 sismember onlines Nihilux
+slen onlines
 exit

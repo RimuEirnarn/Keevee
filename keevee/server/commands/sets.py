@@ -30,3 +30,11 @@ def setmembers(key: str):
 def setismember(key: str, value: Any):
     data = operations.setismember(key, value)
     return to_status(data)
+
+
+@register("slen")
+def setlength(key: str):
+    data = operations.setlength(key)
+    if is_error(data):
+        return to_status(data)
+    return data.unwrap()

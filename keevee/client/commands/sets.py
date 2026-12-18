@@ -24,3 +24,7 @@ class SetsMixin(CommandMixin):
     def sismember(self, key: str, value: Any) -> bool:
         """Return true if value exists in a set"""
         return self.execute("SISMEMBER", key, value) == "exists"
+
+    def slen(self, key: str) -> int:
+        """Return length of a set"""
+        return self.execute("SLEN", key)

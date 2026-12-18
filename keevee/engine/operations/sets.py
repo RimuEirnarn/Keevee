@@ -94,3 +94,11 @@ def setismember(key: str, value: Any) -> Result[str, CommonError]:
     except ValueError as e:
         return Error(e)
     return Ok("exists" if xval in past.unwrap() else "not exists")
+
+
+@atomic
+def setlength(key: str) -> Result[int, CommonError]:
+    past = retrieve_array(key)
+    if is_error(past):
+        return past
+    return Ok(len(past.unwrap()))
