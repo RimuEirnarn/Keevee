@@ -56,7 +56,7 @@
   - [x] LGETALL `LGETALL key`. Return all members.
 - [ ] Set Implementation
   - [x] SADD `SADD key member ...`. Add members
-  - [ ] SREM `SREM key member ...`. Remove members.
+  - [x] SREM `SREM key member ...`. Remove members.
   - [ ] SMEMBERS `SMEMBERS key`. Retrieve all members.
   - [ ] SISMEMBER `SISMEMBER key value`. Check whether a member exists.
   - [ ] SLEN `SLEN key`. Return the length/count.
