@@ -55,7 +55,7 @@
   - [x] LTRIM `LTRIM key start end`. Keep only the sliced parts with `start` to the `end`.
   - [x] LGETALL `LGETALL key`. Return all members.
 - [ ] Set Implementation
-  - [ ] SADD `SADD key member ...`. Add members
+  - [x] SADD `SADD key member ...`. Add members
   - [ ] SREM `SREM key member ...`. Remove members.
   - [ ] SMEMBERS `SMEMBERS key`. Retrieve all members.
   - [ ] SISMEMBER `SISMEMBER key value`. Check whether a member exists.

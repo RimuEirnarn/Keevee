@@ -1,0 +1,13 @@
+from typing import Any
+
+from keevee.engine import operations
+from keevee.protocol.types import Frame
+from keevee.server.commands._registry import register
+from keevee.server.commands.common import unwrap_entry
+from keevee.server.utils import Status, cast, mcast, to_status
+from keevee.utils import is_error, is_ok
+
+
+@register("sadd")
+def setadd(key: str, *members: Any):
+    return to_status(operations.setadd(key, *members))
