@@ -1,6 +1,6 @@
 """Not to be confused with hash(), it's just a field-value type"""
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from keevee.engine import kind
 from keevee.engine.basic import Entry, TypedValue, kind_casting
@@ -9,11 +9,14 @@ from keevee.engine.store import store
 from keevee.protocol.types import NotFound
 from keevee.utils import Error, Ok, Result, is_error
 
+if TYPE_CHECKING:
+    from keevee.engine.operations.common import CommonError
+
 type Hash = dict[str, TypedValue]
 default_entry = Entry(kind.NONE, None)
 
 
-def retrieve_hash(key: str) -> Result[Hash, ValueError | TypeError]:
+def retrieve_hash(key: str) -> Result[Hash, CommonError]:
     entry = store.fetch_live(key)
 
     if not entry:
@@ -45,7 +48,7 @@ def hset(key: str, *pairs: Any) -> Result[str, ValueError]:
 
 
 @atomic
-def hget(key: str, field: str) -> Result[TypedValue, ValueError | TypeError]:
+def hget(key: str, field: str) -> Result[TypedValue, CommonError]:
     result = retrieve_hash(key)
     if is_error(result):
         return result

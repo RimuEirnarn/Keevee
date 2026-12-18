@@ -16,3 +16,7 @@ class SetsMixin(CommandMixin):
     def srem(self, key: str, *members: Any):
         """Remove members from a set"""
         self.execute("SREM", key, *members)
+
+    def smembers(self, key: str) -> tuple[Any, ...]:
+        """Return members of a set"""
+        return tuple(self.execute("SMEMBERS", key))

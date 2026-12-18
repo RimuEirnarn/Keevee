@@ -16,3 +16,11 @@ def setadd(key: str, *members: Any):
 @register("srem")
 def setrem(key: str, *members: Any):
     return to_status(operations.setremove(key, *members))
+
+
+@register("smembers")
+def setmembers(key: str):
+    data = operations.setmembers(key)
+    if is_error(data):
+        return to_status(data)
+    return tuple(data.unwrap())

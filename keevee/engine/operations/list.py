@@ -1,4 +1,4 @@
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from keevee.engine import kind
 from keevee.engine.basic import Entry, TypedValue, kind_casting
@@ -7,11 +7,14 @@ from keevee.engine.store import store
 from keevee.protocol.types import NotFound
 from keevee.utils import Error, Ok, Result, is_error
 
+if TYPE_CHECKING:
+    from keevee.engine.operations.common import CommonError
+
 type Array = list[TypedValue]
 default_entry = Entry(kind.NONE, None)
 
 
-def retrieve_array(key: str) -> Result[Array, ValueError | TypeError]:
+def retrieve_array(key: str) -> Result[Array, CommonError]:
     entry = store.fetch_live(key)
 
     if not entry:
@@ -23,7 +26,7 @@ def retrieve_array(key: str) -> Result[Array, ValueError | TypeError]:
     return Ok(entry.value)
 
 
-def retrieve_entry(key: str) -> Result[Entry, ValueError | TypeError]:
+def retrieve_entry(key: str) -> Result[Entry, CommonError]:
     entry = store.fetch_live(key)
 
     if not entry:
@@ -68,7 +71,7 @@ def rpush(key: str, *values: Any) -> Result[str, TypeError]:
 
 
 @atomic
-def lpop(key: str) -> Result[TypedValue, ValueError | TypeError]:
+def lpop(key: str) -> Result[TypedValue, CommonError]:
     result = retrieve_array(key)
     if is_error(result):
         return result
@@ -82,7 +85,7 @@ def lpop(key: str) -> Result[TypedValue, ValueError | TypeError]:
 
 
 @atomic
-def rpop(key: str) -> Result[TypedValue, ValueError | TypeError]:
+def rpop(key: str) -> Result[TypedValue, CommonError]:
     result = retrieve_array(key)
     if is_error(result):
         return result
@@ -122,7 +125,7 @@ def llen(key: str):
 
 
 @atomic
-def lindex(key: str, index: int) -> Result[TypedValue, ValueError | TypeError]:
+def lindex(key: str, index: int) -> Result[TypedValue, CommonError]:
     result = retrieve_array(key)
     if is_error(result):
         return result
@@ -134,9 +137,7 @@ def lindex(key: str, index: int) -> Result[TypedValue, ValueError | TypeError]:
 
 
 @atomic
-def lset(
-    key: str, index: int, value: Any
-) -> Result[Literal["set"], ValueError | TypeError]:
+def lset(key: str, index: int, value: Any) -> Result[Literal["set"], CommonError]:
     result = retrieve_array(key)
     if is_error(result):
         return result
@@ -164,9 +165,7 @@ def lrem(key: str, count: int, value: Any):
 
 
 @atomic
-def ltrim(
-    key: str, start: int, stop: int
-) -> Result[Literal["sliced"], ValueError | TypeError]:
+def ltrim(key: str, start: int, stop: int) -> Result[Literal["sliced"], CommonError]:
     result = retrieve_entry(key)
     if is_error(result):
         return result

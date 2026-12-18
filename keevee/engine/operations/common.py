@@ -6,6 +6,7 @@ from keevee.engine.store import store
 
 P = ParamSpec("P")
 R = TypeVar("R")
+type CommonError = TypeError | ValueError
 
 
 def atomic(fn: Callable[P, R]):

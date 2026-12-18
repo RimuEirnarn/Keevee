@@ -1,4 +1,4 @@
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from keevee.engine import kind
 from keevee.engine.basic import Entry, HashableEntry, TypedValue, kind_casting
@@ -7,11 +7,14 @@ from keevee.engine.store import store
 from keevee.protocol.types import NotFound
 from keevee.utils import Error, Ok, Result, is_error
 
+if TYPE_CHECKING:
+    from keevee.engine.operations.common import CommonError
+
 type SetArray = set[HashableEntry]
 default_entry = Entry(kind.NONE, None)
 
 
-def retrieve_array(key: str) -> Result[Entry, ValueError | TypeError]:
+def retrieve_array(key: str) -> Result[SetArray, CommonError]:
     entry = store.fetch_live(key)
 
     if not entry:
@@ -23,7 +26,7 @@ def retrieve_array(key: str) -> Result[Entry, ValueError | TypeError]:
     return Ok(entry.value)
 
 
-def retrieve_entry(key: str) -> Result[Entry, ValueError | TypeError]:
+def retrieve_entry(key: str) -> Result[Entry, CommonError]:
     entry = store.fetch_live(key)
 
     if not entry:
@@ -36,7 +39,7 @@ def retrieve_entry(key: str) -> Result[Entry, ValueError | TypeError]:
 
 
 @atomic
-def setadd(key: str, *members: Any) -> Result[str, ValueError | TypeError]:
+def setadd(key: str, *members: Any) -> Result[str, CommonError]:
     past = retrieve_entry(key)
     if isinstance(past.unwrap_error(), ValueError):
         data: SetArray = set()
@@ -51,11 +54,19 @@ def setadd(key: str, *members: Any) -> Result[str, ValueError | TypeError]:
 
 
 @atomic
-def setremove(key: str, *members: Any) -> Result[str, ValueError | TypeError]:
+def setremove(key: str, *members: Any) -> Result[str, CommonError]:
     past = retrieve_array(key)
     if is_error(past):
         return past
-    data: SetArray = past.unwrap().value
+    data: SetArray = past.unwrap()
     for member in members:
         data.discard(member)
     return Ok("removed")
+
+
+@atomic
+def setmembers(key: str) -> Result[tuple[HashableEntry, ...], CommonError]:
+    past = retrieve_array(key)
+    if is_error(past):
+        return past
+    return Ok(tuple(past.unwrap()))
