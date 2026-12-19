@@ -62,3 +62,7 @@ class SortedSetMixin(CommandMixin):
     def zlen(self, key: str) -> int:
         """Return length of the sorted set"""
         return self.execute("ZLEN", key)
+
+    def zcount(self, key: str, min: float, max: float) -> int:
+        """Return total number selection of items in ascending rank, based on its min and max ranges"""
+        return self.execute("ZCOUNT", key, min, max)

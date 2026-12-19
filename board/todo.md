@@ -74,7 +74,7 @@
   - [x] ZRANGE `ZRANGE key start stop`. Return sized members in ascending rank
   - [x] ZREVRANGE `ZREVRANGE key start stop`. Return sized members in descending rank.
   - [x] ZLEN `ZLEN key`. Return the size.
-  - [ ] ZCOUNT `ZCOUNT key min max`. Count the size within the range.
+  - [ ] ZCOUNT `ZCOUNT key min max`. Count the size within the score boundary.
   - [ ] ZRANGEBYSCORE `ZRANGEBYSCORE key min max`. Retrieve members within score boundary.
   - [ ] ZINCRBY `ZINCRBY key amount member`. Increment a member's score.
   - [ ] ZREMRANGEBYRANK `ZREMRANGEBYRANK key start stop`

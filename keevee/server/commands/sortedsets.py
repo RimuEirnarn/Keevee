@@ -85,3 +85,17 @@ def zlen(key: str):
     if is_error(data):
         return to_status(data)
     return data.unwrap()
+
+
+@register("zcount")
+def zcount(key: str, min: str, max: str):
+    tmp = mcast(float, (min, max))
+    if is_error(tmp):
+        return to_status(tmp)
+    xmin, xmax = tmp.unwrap()
+    if xmin in (math.nan, math.inf) or xmax in (math.nan, math.inf):
+        return Status("error", "Received an invalid score")
+    data = operations.zcount(key, xmin, xmax)
+    if is_error(data):
+        return data
+    return data.unwrap()

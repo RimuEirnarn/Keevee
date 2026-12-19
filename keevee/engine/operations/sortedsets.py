@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any, TypeIs
+from typing import TYPE_CHECKING, Any, Literal, TypeIs, overload
 
 from keevee.engine import kind
 from keevee.engine.basic import (
@@ -93,14 +93,46 @@ def zscore(key: str, member: HashableType) -> Result[float, CommonError]:
     return Ok(final)
 
 
-def return_ranked(key: str, reversed: bool = False):
+@overload
+def return_ranked(
+    key: str, reversed: bool = False, include_score: Literal[False] = False
+) -> Result[tuple[HashableEntry, ...], CommonError]: ...
+
+
+@overload
+def return_ranked(
+    key: str, reversed: bool = False, include_score: Literal[True] = True
+) -> Result[tuple[tuple[HashableEntry, float], ...], CommonError]: ...
+
+
+def return_ranked(
+    key: str, reversed: bool = False, include_score: bool = False
+) -> Result[Any, CommonError]:
     past = retrieve_array(key)
     if is_error(past):
         return past
     data = past.unwrap()
     xsort = sorted(tuple(data.items()), key=lambda base: base[1], reverse=reversed)
-    y = tuple(base[0] for base in xsort)
+    if include_score:
+        y = tuple(base for base in xsort)
+    else:
+        y = tuple(base[0] for base in xsort)
     return Ok(y)
+
+
+def return_by_rank(key: str, min: float, max: float):
+    past = return_ranked(key, True, include_score=True)
+    if is_error(past):
+        return past
+    # NOTE: effiency-0001
+    # I think this needs to be effectively chipped later on
+    data = past.unwrap()
+    stored: list[HashableEntry] = []
+    for member, score in data:
+        if score < min or score > max:
+            continue
+        stored.append(member)
+    return Ok(tuple(stored))
 
 
 @atomic
@@ -137,3 +169,11 @@ def zlen(key: str):
     if is_error(past):
         return past
     return Ok(len(past.unwrap()))
+
+
+@atomic
+def zcount(key: str, min: float, max: float):
+    x = return_by_rank(key, min, max)
+    if is_error(x):
+        return x
+    return Ok(len(x.unwrap()))
