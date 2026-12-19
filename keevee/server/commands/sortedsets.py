@@ -77,3 +77,11 @@ def zrevrange(key: str, start: str, stop: str):
     if is_error(data):
         return to_status(data)
     return data.unwrap()
+
+
+@register("zlen")
+def zlen(key: str):
+    data = operations.zlen(key)
+    if is_error(data):
+        return to_status(data)
+    return data.unwrap()

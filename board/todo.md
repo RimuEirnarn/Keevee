@@ -73,9 +73,15 @@
   - [x] ZREVRANK `ZREVRANK key`. Return in descending rank.
   - [x] ZRANGE `ZRANGE key start stop`. Return sized members in ascending rank
   - [x] ZREVRANGE `ZREVRANGE key start stop`. Return sized members in descending rank.
-  - [ ] ZLEN `ZLEN key`. Return the size.
+  - [x] ZLEN `ZLEN key`. Return the size.
   - [ ] ZCOUNT `ZCOUNT key min max`. Count the size within the range.
+  - [ ] ZRANGEBYSCORE `ZRANGEBYSCORE key min max`. Retrieve members within score boundary.
   - [ ] ZINCRBY `ZINCRBY key amount member`. Increment a member's score.
+  - [ ] ZREMRANGEBYRANK `ZREMRANGEBYRANK key start stop`
+  - [ ] ZREMRANGEBYSCORE `ZREMRANGEBYSCORE key min max`
+  - [ ] ZRANDMEM `ZRANDMEM key`
+  - [ ] ZPOPMIN `ZPOPMIN key [count]`
+  - [ ] ZPOPMAX `ZPOPMAX key [count]`
   - [ ] Implement SkipList
 
 ## Key Operations

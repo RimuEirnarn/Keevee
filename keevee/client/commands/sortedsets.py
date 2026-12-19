@@ -58,3 +58,7 @@ class SortedSetMixin(CommandMixin):
         if not isinstance(data, list):
             return (data,)
         return tuple(data)
+
+    def zlen(self, key: str) -> int:
+        """Return length of the sorted set"""
+        return self.execute("ZLEN", key)

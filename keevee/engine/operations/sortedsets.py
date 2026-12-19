@@ -129,3 +129,11 @@ def zrevrange(key: str, start: int, stop: int):
         return x
     y = x.unwrap()
     return Ok(y[start:stop])
+
+
+@atomic
+def zlen(key: str):
+    past = retrieve_array(key)
+    if is_error(past):
+        return past
+    return Ok(len(past.unwrap()))
