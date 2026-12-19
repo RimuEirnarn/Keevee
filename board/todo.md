@@ -68,7 +68,7 @@
 - [ ] Sorted Set Implementation
   - [x] ZADD `ZADD key score member`. Add a member with score.
   - [x] ZREM `ZREM key member`. Remove a member.
-  - [ ] ZSCORE `ZSCORE key member`. Retrieve a member's score.
+  - [x] ZSCORE `ZSCORE key member`. Retrieve a member's score.
   - [ ] ZRANK `ZRANK key`. Return in ascending rank.
   - [ ] ZREVRANK `ZREVRANK key`. Return in descending rank.
   - [ ] ZRANGE `ZRANGE key start stop`. Return sized members in ascending rank
