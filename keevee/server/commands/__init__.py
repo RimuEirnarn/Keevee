@@ -5,3 +5,4 @@ import keevee.server.commands.keys
 import keevee.server.commands.list
 import keevee.server.commands.server
 import keevee.server.commands.sets
+import keevee.server.commands.sortedsets

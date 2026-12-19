@@ -59,3 +59,4 @@ from keevee.engine.operations.list import (
     rpush,
 )
 from keevee.engine.operations.sets import *
+from keevee.engine.operations.sortedsets import *

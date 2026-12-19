@@ -8,6 +8,7 @@ from keevee.client.commands.keys import KeysMixin
 from keevee.client.commands.list import ListMixin
 from keevee.client.commands.server import ServerMixin
 from keevee.client.commands.sets import SetsMixin
+from keevee.client.commands.sortedsets import SortedSetMixin
 
 
 class Connection(
@@ -18,6 +19,7 @@ class Connection(
     HashesMixin,
     ListMixin,
     SetsMixin,
+    SortedSetMixin,
 ):
     """Connection class to Keevee server.
 
