@@ -93,12 +93,21 @@ def zscore(key: str, member: HashableType) -> Result[float, CommonError]:
     return Ok(final)
 
 
-@atomic
-def zrank(key: str):
+def return_ranked(key: str, reversed: bool = False):
     past = retrieve_array(key)
     if is_error(past):
         return past
     data = past.unwrap()
-    xsort = sorted(tuple(data.items()), key=lambda base: base[1])
+    xsort = sorted(tuple(data.items()), key=lambda base: base[1], reverse=reversed)
     y = tuple(base[0] for base in xsort)
     return Ok(y)
+
+
+@atomic
+def zrank(key: str):
+    return return_ranked(key)
+
+
+@atomic
+def zrevrank(key: str):
+    return return_ranked(key, True)

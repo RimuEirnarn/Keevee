@@ -45,3 +45,11 @@ def zrank(key: str):
     if is_error(data):
         return data
     return data.unwrap()
+
+
+@register("zrevrank")
+def zrevrank(key: str):
+    data = operations.zrevrank(key)
+    if is_error(data):
+        return data
+    return data.unwrap()

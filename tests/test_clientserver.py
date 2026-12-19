@@ -285,3 +285,4 @@ def test_sortedsets(db: Connection):
     db.zrem("leaderboard", "Kaila")
     assert db.zscore("leaderboard", "Cyrene") == 95.0
     assert db.zrank("leaderboard") == ("Cyrene", "Rimu")
+    assert db.zrevrank("leaderboard") == ("Rimu", "Cyrene")

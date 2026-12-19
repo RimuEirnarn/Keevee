@@ -37,3 +37,10 @@ class SortedSetMixin(CommandMixin):
         if not isinstance(data, list):
             return (data,)
         return tuple(data)
+
+    def zrevrank(self, key: str) -> tuple[Any, ...]:
+        """Return all items in descending rank"""
+        data = self.execute("ZREVRANK", key)
+        if not isinstance(data, list):
+            return (data,)
+        return tuple(data)
