@@ -8,4 +8,5 @@ slen onlines
 srandmem onlines
 sadd offlines Nihilux Rimu
 sunion onlines offlines
+sinter onlines offlines
 exit

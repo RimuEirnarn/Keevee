@@ -63,7 +63,7 @@
   - [x] SPOP `SPOP key`. Remove and return a random member.
   - [x] SRANDMEM `SRANDMEM`. Return a random member.
   - [x] SUNION `SUNION key ...`. Return the union of sets.
-  - [ ] SINTER `SINTER key ...`. Return the intersection.
+  - [x] SINTER `SINTER key ...`. Return the intersection.
   - [ ] SDIFF `SDIFF key ...`. Return the differences.
 - [ ] Sorted Set Implementation
   - [ ] ZADD `ZADD key score member`. Add a member with score.

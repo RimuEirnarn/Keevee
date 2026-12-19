@@ -62,3 +62,11 @@ def sunion(*keys: str):
     if is_error(data):
         return to_status(data)
     return data.unwrap()
+
+
+@register("sinter")
+def sinter(*keys: str):
+    data = operations.sinter(*keys)
+    if is_error(data):
+        return to_status(data)
+    return data.unwrap()

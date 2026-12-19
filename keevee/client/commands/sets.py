@@ -40,3 +40,7 @@ class SetsMixin(CommandMixin):
     def sunion(self, *keys: str) -> Any:
         """Return the union of given sets"""
         return self.execute("SUNION", *keys)
+
+    def sinter(self, *keys: str) -> Any:
+        """Return the intersection of given sets"""
+        return self.execute("SINTER", *keys)
