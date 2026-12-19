@@ -71,7 +71,7 @@
   - [x] ZSCORE `ZSCORE key member`. Retrieve a member's score.
   - [x] ZRANK `ZRANK key`. Return in ascending rank.
   - [x] ZREVRANK `ZREVRANK key`. Return in descending rank.
-  - [ ] ZRANGE `ZRANGE key start stop`. Return sized members in ascending rank
+  - [x] ZRANGE `ZRANGE key start stop`. Return sized members in ascending rank
   - [ ] ZREVRANGE `ZREVRANGE key start stop`. Return sized members in descending rank.
   - [ ] ZLEN `ZLEN key`. Return the size.
   - [ ] ZCOUNT `ZCOUNT key min max`. Count the size within the range.

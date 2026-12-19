@@ -111,3 +111,12 @@ def zrank(key: str):
 @atomic
 def zrevrank(key: str):
     return return_ranked(key, True)
+
+
+@atomic
+def zrange(key: str, start: int, stop: int):
+    x = return_ranked(key)
+    if is_error(x):
+        return x
+    y = x.unwrap()
+    return Ok(y[start:stop])

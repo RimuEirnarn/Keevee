@@ -286,3 +286,6 @@ def test_sortedsets(db: Connection):
     assert db.zscore("leaderboard", "Cyrene") == 95.0
     assert db.zrank("leaderboard") == ("Cyrene", "Rimu")
     assert db.zrevrank("leaderboard") == ("Rimu", "Cyrene")
+
+    db.zadd("localleader", 100.0, "Rimu", 95.5, "Cyrene", 97.2, "Nihilux")
+    assert db.zrange("localleader", 0, 2) == ("Cyrene", "Nihilux")

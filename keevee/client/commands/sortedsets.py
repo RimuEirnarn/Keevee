@@ -44,3 +44,10 @@ class SortedSetMixin(CommandMixin):
         if not isinstance(data, list):
             return (data,)
         return tuple(data)
+
+    def zrange(self, key: str, start: int, stop: int) -> tuple[Any, ...]:
+        """Return selection of items in ascending rank"""
+        data = self.execute("ZRANGE", key, start, stop)
+        if not isinstance(data, list):
+            return (data,)
+        return tuple(data)

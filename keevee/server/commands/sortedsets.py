@@ -53,3 +53,15 @@ def zrevrank(key: str):
     if is_error(data):
         return data
     return data.unwrap()
+
+
+@register("zrange")
+def zrange(key: str, start: str, stop: str):
+    composed = mcast(int, (start, stop))
+    if is_error(composed):
+        return to_status(composed)
+    st, stp = composed.unwrap()
+    data = operations.zrange(key, st, stp)
+    if is_error(data):
+        return to_status(data)
+    return data.unwrap()
