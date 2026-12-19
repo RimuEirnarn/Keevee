@@ -260,3 +260,18 @@ def test_lists(db: Connection):
     db.rpush("list1", 1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
     assert db.ltrim("list1", 2, 8)
     assert db.lgetall("list1") == (3, 4, 5, 6, 7, 8)
+
+
+def test_sets(db: Connection):
+    db.sadd("onlines", "Rimu", "Cyrene", "Lilith")
+    db.sadd("offlines", "Rimu", "Nihilux", "Stelle", "Phainon")
+    assert db.sunion("onlines", "offlines") == (
+        "Rimu",
+        "Stelle",
+        "Lilith",
+        "Cyrene",
+        "Phainon",
+        "Nihilux",
+    )
+    assert db.sinter("onlines", "offlines") == ("Rimu",)
+    assert db.sdiff("onlines", "offlines") == ("Cyrene", "Lilith")

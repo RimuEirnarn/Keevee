@@ -37,14 +37,23 @@ class SetsMixin(CommandMixin):
         """Return a random member"""
         return self.execute("SRANDMEM", key)
 
-    def sunion(self, *keys: str) -> Any:
+    def sunion(self, *keys: str) -> tuple[Any, ...]:
         """Return the union of given sets"""
-        return self.execute("SUNION", *keys)
+        data = self.execute("SUNION", *keys)
+        if not isinstance(data, list):
+            return (data,)
+        return tuple(data)
 
-    def sinter(self, *keys: str) -> Any:
+    def sinter(self, *keys: str) -> tuple[Any, ...]:
         """Return the intersection of given sets"""
-        return self.execute("SINTER", *keys)
+        data = self.execute("SINTER", *keys)
+        if not isinstance(data, list):
+            return (data,)
+        return tuple(data)
 
-    def sdiff(self, *keys: str) -> Any:
+    def sdiff(self, *keys: str) -> tuple[Any, ...]:
         """Return the difference of given sets"""
-        return self.execute("SDIFF", *keys)
+        data = self.execute("SDIFF", *keys)
+        if not isinstance(data, list):
+            return (data,)
+        return tuple(data)

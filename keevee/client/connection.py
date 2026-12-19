@@ -7,10 +7,17 @@ from keevee.client.commands.keyexpy import KeyExpirityMixin
 from keevee.client.commands.keys import KeysMixin
 from keevee.client.commands.list import ListMixin
 from keevee.client.commands.server import ServerMixin
+from keevee.client.commands.sets import SetsMixin
 
 
 class Connection(
-    DataMixin, KeysMixin, ServerMixin, KeyExpirityMixin, HashesMixin, ListMixin
+    DataMixin,
+    KeysMixin,
+    ServerMixin,
+    KeyExpirityMixin,
+    HashesMixin,
+    ListMixin,
+    SetsMixin,
 ):
     """Connection class to Keevee server.
 
