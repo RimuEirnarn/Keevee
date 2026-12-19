@@ -265,13 +265,22 @@ def test_lists(db: Connection):
 def test_sets(db: Connection):
     db.sadd("onlines", "Rimu", "Cyrene", "Lilith")
     db.sadd("offlines", "Rimu", "Nihilux", "Stelle", "Phainon")
-    assert db.sunion("onlines", "offlines") == (
-        "Rimu",
-        "Stelle",
-        "Lilith",
-        "Cyrene",
-        "Phainon",
-        "Nihilux",
+    assert within_sequence(
+        db.sunion("onlines", "offlines"),
+        (
+            "Rimu",
+            "Stelle",
+            "Lilith",
+            "Cyrene",
+            "Phainon",
+            "Nihilux",
+        ),
     )
     assert db.sinter("onlines", "offlines") == ("Rimu",)
     assert db.sdiff("onlines", "offlines") == ("Cyrene", "Lilith")
+
+
+def test_sortedsets(db: Connection):
+    db.zadd("leaderboard", 100.0, "Rimu", 95.0, "Cyrene", 0.0, "Kaila")
+    db.zrem("leaderboard", "Kaila")
+    assert db.zscore("leaderboard", "Cyrene") == 95.0

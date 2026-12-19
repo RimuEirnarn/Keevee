@@ -66,7 +66,7 @@
   - [x] SINTER `SINTER key ...`. Return the intersection.
   - [x] SDIFF `SDIFF key ...`. Return the differences.
 - [ ] Sorted Set Implementation
-  - [ ] ZADD `ZADD key score member`. Add a member with score.
+  - [x] ZADD `ZADD key score member`. Add a member with score.
   - [ ] ZREM `ZREM key member`. Remove a member.
   - [ ] ZSCORE `ZSCORE key member`. Retrieve a member's score.
   - [ ] ZRANK `ZRANK key`. Return in ascending rank.

@@ -1,0 +1,39 @@
+import math
+from typing import Any
+
+from keevee.engine import operations
+from keevee.protocol.types import Frame
+from keevee.server.commands._registry import register
+from keevee.server.commands.common import unwrap_entry
+from keevee.server.utils import Status, cast, mcast, to_status
+from keevee.utils import is_error, is_ok
+
+
+@register("zadd")
+def zadd(key: str, *pairs: Any):
+    if len(pairs) % 2 != 0:
+        return Status("error", "Arguments does not come in pairs (score, member)")
+    x = []
+    for index in range(0, len(pairs), 2):
+        _score, member = pairs[index : index + 2]
+        _score1 = cast(float, _score)
+        if is_error(_score1):
+            return to_status(_score1)
+        score = _score1.unwrap()
+        if score in (math.nan, math.inf):
+            return Status("error", "Received an invalid score")
+        x.append((score, member))
+    return to_status(operations.zadd(key, *x))
+
+
+@register("zrem")
+def zrem(key: str, member: str):
+    return to_status(operations.zrem(key, member))
+
+
+@register("zscore")
+def zscore(key: str, member: str):
+    data = operations.zscore(key, member)
+    if is_error(data):
+        return data
+    return data.unwrap()

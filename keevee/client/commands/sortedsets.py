@@ -6,7 +6,27 @@ from keevee.error import KeeveeError
 from keevee.ext.extmypy import trait
 from keevee.protocol.types import Blob
 
+type HashableType = str | int | float
+
 
 @trait
 class SortedSetMixin(CommandMixin):
-    pass
+    def zadd(self, key: str, *kv_pairs: Any):
+        """Add a member with a score"""
+        if len(kv_pairs) % 2 != 0:
+            x = ValueError("Expected input arguments to be even-sized")
+            x.add_note(f"Expected: <score>, <member>, ...")
+            raise x
+        xpairs: list[Any] = []
+        for index in range(0, len(kv_pairs), 2):
+            score, member = kv_pairs[index : index + 2]
+            xpairs.extend((score, cast(member)))
+        self.execute("ZADD", key, *xpairs)
+
+    def zrem(self, key: str, member: HashableType):
+        """Remove a member from sorted set"""
+        self.execute("ZREM", key, member)
+
+    def zscore(self, key: str, member: HashableType) -> float:
+        """Retrieve a score of a member"""
+        return self.execute("ZSCORE", key, member)
