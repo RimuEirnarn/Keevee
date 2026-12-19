@@ -44,3 +44,7 @@ class SetsMixin(CommandMixin):
     def sinter(self, *keys: str) -> Any:
         """Return the intersection of given sets"""
         return self.execute("SINTER", *keys)
+
+    def sdiff(self, *keys: str) -> Any:
+        """Return the difference of given sets"""
+        return self.execute("SDIFF", *keys)

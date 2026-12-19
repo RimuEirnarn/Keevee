@@ -148,3 +148,13 @@ def sinter(*keys: str) -> Result[tuple[HashableEntry, ...], ValueError]:
     base, *sets = tuple(past.unwrap() for past in pasts)
     final = base.intersection(*sets)
     return Ok(tuple(final))
+
+
+@atomic
+def sdiff(*keys: str) -> Result[tuple[HashableEntry, ...], ValueError]:
+    pasts = tuple(retrieve_array(key) for key in keys)
+    if any_error(pasts):
+        return Error(ValueError("One of the key is invalid"))
+    base, *sets = tuple(past.unwrap() for past in pasts)
+    final = base.difference(*sets)
+    return Ok(tuple(final))

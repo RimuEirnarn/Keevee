@@ -70,3 +70,11 @@ def sinter(*keys: str):
     if is_error(data):
         return to_status(data)
     return data.unwrap()
+
+
+@register("sdiff")
+def sdiff(*keys: str):
+    data = operations.sdiff(*keys)
+    if is_error(data):
+        return to_status(data)
+    return data.unwrap()
