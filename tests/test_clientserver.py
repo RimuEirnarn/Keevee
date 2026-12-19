@@ -289,3 +289,4 @@ def test_sortedsets(db: Connection):
 
     db.zadd("localleader", 100.0, "Rimu", 95.5, "Cyrene", 97.2, "Nihilux")
     assert db.zrange("localleader", 0, 2) == ("Cyrene", "Nihilux")
+    assert db.zrevrange("localleader", 0, 2) == ("Rimu", "Nihilux")

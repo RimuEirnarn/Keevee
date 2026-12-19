@@ -120,3 +120,12 @@ def zrange(key: str, start: int, stop: int):
         return x
     y = x.unwrap()
     return Ok(y[start:stop])
+
+
+@atomic
+def zrevrange(key: str, start: int, stop: int):
+    x = return_ranked(key, True)
+    if is_error(x):
+        return x
+    y = x.unwrap()
+    return Ok(y[start:stop])
