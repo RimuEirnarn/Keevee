@@ -64,5 +64,12 @@ class SortedSetMixin(CommandMixin):
         return self.execute("ZLEN", key)
 
     def zcount(self, key: str, min: float, max: float) -> int:
-        """Return total number selection of items in ascending rank, based on its min and max ranges"""
+        """Return total number selection of items in, based on its min and max range"""
         return self.execute("ZCOUNT", key, min, max)
+
+    def zrangebyscore(self, key: str, min: float, max: float) -> tuple[Any, ...]:
+        """Return selection of items in descending rank, based on min and max range."""
+        data = self.execute("ZRANGEBYSCORE", key, min, max)
+        if not isinstance(data, list):
+            return (data,)
+        return tuple(data)

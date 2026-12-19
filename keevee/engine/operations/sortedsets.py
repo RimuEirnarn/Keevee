@@ -177,3 +177,8 @@ def zcount(key: str, min: float, max: float):
     if is_error(x):
         return x
     return Ok(len(x.unwrap()))
+
+
+@atomic
+def zrangebyscore(key: str, min: float, max: float):
+    return return_by_rank(key, min, max)
