@@ -54,7 +54,7 @@
   - [x] LREM `LREM key count value`. Remove matching `value` up to `count`
   - [x] LTRIM `LTRIM key start end`. Keep only the sliced parts with `start` to the `end`.
   - [x] LGETALL `LGETALL key`. Return all members.
-- [ ] Set Implementation
+- [x] Set Implementation
   - [x] SADD `SADD key member ...`. Add members
   - [x] SREM `SREM key member ...`. Remove members.
   - [x] SMEMBERS `SMEMBERS key`. Retrieve all members.
@@ -64,7 +64,7 @@
   - [x] SRANDMEM `SRANDMEM`. Return a random member.
   - [x] SUNION `SUNION key ...`. Return the union of sets.
   - [x] SINTER `SINTER key ...`. Return the intersection.
-  - [ ] SDIFF `SDIFF key ...`. Return the differences.
+  - [x] SDIFF `SDIFF key ...`. Return the differences.
 - [ ] Sorted Set Implementation
   - [ ] ZADD `ZADD key score member`. Add a member with score.
   - [ ] ZREM `ZREM key member`. Remove a member.
