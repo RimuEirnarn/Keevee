@@ -37,3 +37,11 @@ def zscore(key: str, member: str):
     if is_error(data):
         return data
     return data.unwrap()
+
+
+@register("zrank")
+def zrank(key: str):
+    data = operations.zrank(key)
+    if is_error(data):
+        return data
+    return data.unwrap()

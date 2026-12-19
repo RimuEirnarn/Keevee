@@ -91,3 +91,14 @@ def zscore(key: str, member: HashableType) -> Result[float, CommonError]:
         return Error(ValueError("Not found"))
     assert isinstance(final, float)
     return Ok(final)
+
+
+@atomic
+def zrank(key: str):
+    past = retrieve_array(key)
+    if is_error(past):
+        return past
+    data = past.unwrap()
+    xsort = sorted(tuple(data.items()), key=lambda base: base[1])
+    y = tuple(base[0] for base in xsort)
+    return Ok(y)

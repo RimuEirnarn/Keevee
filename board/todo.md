@@ -69,7 +69,7 @@
   - [x] ZADD `ZADD key score member`. Add a member with score.
   - [x] ZREM `ZREM key member`. Remove a member.
   - [x] ZSCORE `ZSCORE key member`. Retrieve a member's score.
-  - [ ] ZRANK `ZRANK key`. Return in ascending rank.
+  - [x] ZRANK `ZRANK key`. Return in ascending rank.
   - [ ] ZREVRANK `ZREVRANK key`. Return in descending rank.
   - [ ] ZRANGE `ZRANGE key start stop`. Return sized members in ascending rank
   - [ ] ZREVRANGE `ZREVRANGE key start stop`. Return sized members in descending rank.

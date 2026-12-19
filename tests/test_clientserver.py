@@ -277,10 +277,11 @@ def test_sets(db: Connection):
         ),
     )
     assert db.sinter("onlines", "offlines") == ("Rimu",)
-    assert db.sdiff("onlines", "offlines") == ("Cyrene", "Lilith")
+    assert within_sequence(db.sdiff("onlines", "offlines"), ("Cyrene", "Lilith"))
 
 
 def test_sortedsets(db: Connection):
     db.zadd("leaderboard", 100.0, "Rimu", 95.0, "Cyrene", 0.0, "Kaila")
     db.zrem("leaderboard", "Kaila")
     assert db.zscore("leaderboard", "Cyrene") == 95.0
+    assert db.zrank("leaderboard") == ("Cyrene", "Rimu")

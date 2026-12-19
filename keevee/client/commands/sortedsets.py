@@ -30,3 +30,10 @@ class SortedSetMixin(CommandMixin):
     def zscore(self, key: str, member: HashableType) -> float:
         """Retrieve a score of a member"""
         return self.execute("ZSCORE", key, member)
+
+    def zrank(self, key: str) -> tuple[Any, ...]:
+        """Return all items in ascending rank"""
+        data = self.execute("ZRANK", key)
+        if not isinstance(data, list):
+            return (data,)
+        return tuple(data)
