@@ -6,4 +6,5 @@ hset user:0 name Rimu level 80 path Elation type Ice
 hgetall user:0
 set current rimu
 set counter 0
+incr counter
 #exit
