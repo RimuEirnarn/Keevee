@@ -182,3 +182,17 @@ def zcount(key: str, min: float, max: float):
 @atomic
 def zrangebyscore(key: str, min: float, max: float):
     return return_by_rank(key, min, max)
+
+
+@atomic
+def zincrby(key: str, amount: float, member: HashableType):
+    past = retrieve_array(key)
+    if is_error(past):
+        return past
+    data = past.unwrap()
+    xmem = HashableEntry(*hashable_kind_casting(member))
+    try:
+        data[xmem] += amount
+        return Ok("set")
+    except KeyError:
+        return Error(KeyError("not found"))

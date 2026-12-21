@@ -113,3 +113,12 @@ def zrangebyscore(key: str, min: str, max: str):
     if is_error(data):
         return data
     return data.unwrap()
+
+
+@register("zincrby")
+def zincrby(key: str, amount: str, member: str):
+    tmp = cast(float, amount)
+    if is_error(tmp):
+        return to_status(tmp)
+    xamount = tmp.unwrap()
+    return to_status(operations.zincrby(key, xamount, member))

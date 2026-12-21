@@ -294,3 +294,5 @@ def test_sortedsets(db: Connection):
     assert db.zlen("localleader") == 3
     assert db.zcount("localleader", 96, 100) == 2
     assert db.zrangebyscore("localleader", 96, 100) == ("Rimu", "Nihilux")
+    db.zincrby("leaderboard", 20.0, "Rimu")
+    assert db.zscore("leaderboard", "Rimu") == 120.0

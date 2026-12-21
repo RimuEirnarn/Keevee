@@ -73,3 +73,7 @@ class SortedSetMixin(CommandMixin):
         if not isinstance(data, list):
             return (data,)
         return tuple(data)
+
+    def zincrby(self, key: str, amount: float, member: HashableType):
+        """Increment a member's score by an amount"""
+        self.execute("ZINCRBY", key, amount, member)
