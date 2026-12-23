@@ -3,6 +3,9 @@ lpush onlines Rimu Cyrene Lilith
 rpush onlines Nihilux Phainon Venti
 lgetall onlines
 hset user:0 name Rimu level 80 path Elation type Ice
+hset user:1 name Cyrene level 80 path Remembrance type Ice
+hset user:2 name Lilith level 80 path Harmony type Fire
+hset user:3 name Nihilux level 80 path Elation type Quantum
 hgetall user:0
 set current rimu
 set counter 0
