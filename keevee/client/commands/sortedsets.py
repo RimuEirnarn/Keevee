@@ -77,3 +77,7 @@ class SortedSetMixin(CommandMixin):
     def zincrby(self, key: str, amount: float, member: HashableType):
         """Increment a member's score by an amount"""
         self.execute("ZINCRBY", key, amount, member)
+
+    def zremrangebyrank(self, key: str, start: int, stop: int):
+        """Remove selections based on start to stop"""
+        self.execute("ZREMRANGEBYRANK", key, start, stop)

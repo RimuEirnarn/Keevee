@@ -122,3 +122,13 @@ def zincrby(key: str, amount: str, member: str):
         return to_status(tmp)
     xamount = tmp.unwrap()
     return to_status(operations.zincrby(key, xamount, member))
+
+
+@register("zremrangebyrank")
+def zremrangebyrank(key: str, start: str, stop: str):
+    composed = mcast(int, (start, stop))
+    if is_error(composed):
+        return to_status(composed)
+    st, stp = composed.unwrap()
+    data = operations.zremrangebyrank(key, st, stp)
+    return to_status(data)

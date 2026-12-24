@@ -77,7 +77,7 @@
   - [x] ZCOUNT `ZCOUNT key min max`. Count the size within the score boundary.
   - [x] ZRANGEBYSCORE `ZRANGEBYSCORE key min max`. Retrieve members within score boundary.
   - [x] ZINCRBY `ZINCRBY key amount member`. Increment a member's score.
-  - [ ] ZREMRANGEBYRANK `ZREMRANGEBYRANK key start stop`
+  - [x] ZREMRANGEBYRANK `ZREMRANGEBYRANK key start stop`
   - [ ] ZREMRANGEBYSCORE `ZREMRANGEBYSCORE key min max`
   - [ ] ZRANDMEM `ZRANDMEM key`
   - [ ] ZPOPMIN `ZPOPMIN key [count]`

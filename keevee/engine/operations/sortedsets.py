@@ -196,3 +196,19 @@ def zincrby(key: str, amount: float, member: HashableType):
         return Ok("set")
     except KeyError:
         return Error(KeyError("not found"))
+
+
+@atomic
+def zremrangebyrank(key: str, start: int, stop: int) -> Result[str, CommonError]:
+    if start > stop:
+        return Error(ValueError("Stop must be bigger than start"))
+    past = retrieve_array(key)
+    if is_error(past):
+        return past
+    data = past.unwrap()
+    xsort = sorted(tuple(data.items()), key=lambda base: base[1])
+    for index, (val, _) in enumerate(xsort, start):
+        if (index) == (stop):
+            break
+        data.pop(val, NotFound)
+    return Ok("removed")

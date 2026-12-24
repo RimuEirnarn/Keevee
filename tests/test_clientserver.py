@@ -1,5 +1,7 @@
 from contextlib import suppress
 from os.path import realpath
+from random import sample
+from string import ascii_letters
 from sys import path
 from time import perf_counter, sleep, time
 from typing import Any, Sequence
@@ -16,6 +18,13 @@ PORT = 6371
 
 def within_sequence(data: Sequence[Any], testcase: Sequence[Any]) -> bool:
     return all(x in testcase for x in data)
+
+
+def unzip(seq: Sequence[tuple[Any, ...]]) -> tuple[Any, ...]:
+    a = []
+    for s in seq:
+        a.extend(s)
+    return tuple(a)
 
 
 @pytest.fixture
@@ -296,3 +305,8 @@ def test_sortedsets(db: Connection):
     assert db.zrangebyscore("localleader", 96, 100) == ("Rimu", "Nihilux")
     db.zincrby("leaderboard", 20.0, "Rimu")
     assert db.zscore("leaderboard", "Rimu") == 120.0
+
+    base = [(i, "".join(sample(ascii_letters, 5))) for i in range(100)]
+    db.zadd("x", *unzip(base))
+    db.zremrangebyrank("x", 0, 5)
+    assert db.zlen("x") == 95
