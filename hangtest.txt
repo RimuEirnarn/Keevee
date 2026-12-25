@@ -1,2 +1,0 @@
-dbflush
-mget x y
